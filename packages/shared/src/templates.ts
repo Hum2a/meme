@@ -1,0 +1,355 @@
+import type { Template } from "./schemas";
+
+/**
+ * Original parametric SVG meme templates created specifically for meme.humza.website.
+ * Zero ripped franchise art, watermarks, or copyrighted stills (PRJ-4178).
+ */
+export const STARTER_TEMPLATES: Template[] = [
+  {
+    id: "classic-macro",
+    slug: "classic-macro",
+    name: "Classic Image Macro",
+    description: "Bold top and bottom text over a crisp dark-studio gradient canvas (or upload your own BYO image).",
+    category: "classic",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["classic", "top-bottom", "byo-friendly", "square"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <defs>
+    <radialGradient id="g1" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="55%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="url(#g1)"/>
+  <circle cx="540" cy="540" r="320" fill="none" stroke="#6366f1" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="14 10"/>
+  <circle cx="540" cy="540" r="210" fill="#4f46e5" fill-opacity="0.14"/>
+  <text x="540" y="535" text-anchor="middle" font-family="system-ui, sans-serif" font-size="140">🎭</text>
+  <text x="540" y="615" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" fill="#a5b4fc" letter-spacing="4">UPLOAD YOUR OWN OR EDIT TEXT</text>
+</svg>`,
+    defaultLayers: [
+      {
+        id: "top",
+        text: "WHEN THE DEPLOY PASSES",
+        x: 0.5,
+        y: 0.12,
+        maxWidth: 0.9,
+        fontSize: 0.08,
+        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fill: "#FFFFFF",
+        stroke: "#000000",
+        strokeWidth: 7,
+        uppercase: true,
+        align: "center",
+      },
+      {
+        id: "bottom",
+        text: "ON THE VERY FIRST TRY",
+        x: 0.5,
+        y: 0.88,
+        maxWidth: 0.9,
+        fontSize: 0.08,
+        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fill: "#FFFFFF",
+        stroke: "#000000",
+        strokeWidth: 7,
+        uppercase: true,
+        align: "center",
+      },
+    ],
+  },
+  {
+    id: "approve-reject",
+    slug: "approve-reject",
+    name: "Nah / Yeah (Two-Panel)",
+    description: "Original minimal mascot two-panel rejection/approval format — clean parody-safe replacement.",
+    category: "comparison",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["two-panel", "comparison", "approval", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#09090b"/>
+  <!-- Top panel: reject -->
+  <rect x="0" y="0" width="460" height="536" fill="#2b1218"/>
+  <rect x="460" y="0" width="620" height="536" fill="#f8fafc"/>
+  <circle cx="230" cy="268" r="145" fill="#fb7185" fill-opacity="0.18"/>
+  <path d="M165 205 L295 335 M295 205 L165 335" stroke="#fb7185" stroke-width="26" stroke-linecap="round"/>
+  <text x="230" y="475" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="38" fill="#fda4af" letter-spacing="4">NAH</text>
+  <!-- Divider -->
+  <rect x="0" y="536" width="1080" height="8" fill="#09090b"/>
+  <!-- Bottom panel: approve -->
+  <rect x="0" y="544" width="460" height="536" fill="#0b281c"/>
+  <rect x="460" y="544" width="620" height="536" fill="#f8fafc"/>
+  <circle cx="230" cy="812" r="145" fill="#34d399" fill-opacity="0.18"/>
+  <path d="M150 815 L210 875 L315 745" fill="none" stroke="#34d399" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="230" y="1020" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="38" fill="#6ee7b7" letter-spacing="4">YEAH</text>
+</svg>`,
+    defaultLayers: [
+      {
+        id: "reject-text",
+        text: "Paying $20/mo for a watermarked meme editor",
+        x: 0.71,
+        y: 0.25,
+        maxWidth: 0.5,
+        fontSize: 0.055,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#0f172a",
+        stroke: "#000000",
+        strokeWidth: 0,
+        uppercase: false,
+        align: "center",
+      },
+      {
+        id: "approve-text",
+        text: "Free anonymous export + MCP API for agents",
+        x: 0.71,
+        y: 0.75,
+        maxWidth: 0.5,
+        fontSize: 0.055,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#0f172a",
+        stroke: "#000000",
+        strokeWidth: 0,
+        uppercase: false,
+        align: "center",
+      },
+    ],
+  },
+  {
+    id: "two-buttons",
+    slug: "two-buttons",
+    name: "Two Buttons Dilemma",
+    description: "Original control-panel console with two glowing red buttons and an impossible decision.",
+    category: "choice",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["choice", "dilemma", "buttons", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="btnGlow" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="70%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="url(#bg)"/>
+  <!-- Console deck -->
+  <rect x="64" y="120" width="952" height="580" rx="44" fill="#334155" stroke="#475569" stroke-width="6"/>
+  <rect x="96" y="152" width="888" height="516" rx="28" fill="#1e293b"/>
+  <!-- Left button -->
+  <ellipse cx="340" cy="430" rx="165" ry="110" fill="#0f172a"/>
+  <ellipse cx="340" cy="408" rx="145" ry="92" fill="url(#btnGlow)"/>
+  <ellipse cx="340" cy="390" rx="100" ry="40" fill="#fca5a5" fill-opacity="0.35"/>
+  <!-- Right button -->
+  <ellipse cx="740" cy="430" rx="165" ry="110" fill="#0f172a"/>
+  <ellipse cx="740" cy="408" rx="145" ry="92" fill="url(#btnGlow)"/>
+  <ellipse cx="740" cy="390" rx="100" ry="40" fill="#fca5a5" fill-opacity="0.35"/>
+  <!-- Bottom status strip -->
+  <rect x="140" y="770" width="800" height="180" rx="28" fill="#020617" stroke="#334155" stroke-width="4"/>
+  <text x="540" y="818" text-anchor="middle" font-family="ui-monospace, monospace" font-size="22" fill="#f59e0b" letter-spacing="4">DECISION OVERLOAD</text>
+</svg>`,
+    defaultLayers: [
+      {
+        id: "left-btn",
+        text: "SHIP THE MVP TONIGHT",
+        x: 0.315,
+        y: 0.23,
+        maxWidth: 0.34,
+        fontSize: 0.044,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#f8fafc",
+        stroke: "#000000",
+        strokeWidth: 4,
+        uppercase: true,
+        align: "center",
+      },
+      {
+        id: "right-btn",
+        text: "REFACTOR THE MONOREPO",
+        x: 0.685,
+        y: 0.23,
+        maxWidth: 0.34,
+        fontSize: 0.044,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#f8fafc",
+        stroke: "#000000",
+        strokeWidth: 4,
+        uppercase: true,
+        align: "center",
+      },
+      {
+        id: "bottom-label",
+        text: "ME AT 2:14 AM",
+        x: 0.5,
+        y: 0.83,
+        maxWidth: 0.72,
+        fontSize: 0.06,
+        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fill: "#fef3c7",
+        stroke: "#000000",
+        strokeWidth: 5,
+        uppercase: true,
+        align: "center",
+      },
+    ],
+  },
+  {
+    id: "expanding-galaxy",
+    slug: "expanding-galaxy",
+    name: "Ascending Mind (4-Panel)",
+    description: "Four escalating tiers of enlightenment rendered with original cosmic geometry.",
+    category: "escalation",
+    width: 1080,
+    height: 1200,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["4-panel", "escalation", "cosmic", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1200">
+  <rect width="1080" height="1200" fill="#09090b"/>
+  <!-- Panel 1 -->
+  <rect x="0" y="0" width="660" height="296" fill="#f8fafc"/>
+  <rect x="660" y="0" width="420" height="296" fill="#18181b"/>
+  <circle cx="870" cy="148" r="46" fill="#52525b"/>
+  <!-- Panel 2 -->
+  <rect x="0" y="302" width="660" height="296" fill="#f1f5f9"/>
+  <rect x="660" y="302" width="420" height="296" fill="#1e293b"/>
+  <circle cx="870" cy="450" r="68" fill="#3b82f6" fill-opacity="0.3"/>
+  <circle cx="870" cy="450" r="44" fill="#60a5fa"/>
+  <!-- Panel 3 -->
+  <rect x="0" y="604" width="660" height="296" fill="#e2e8f0"/>
+  <rect x="660" y="604" width="420" height="296" fill="#312e81"/>
+  <circle cx="870" cy="752" r="98" fill="#a855f7" fill-opacity="0.28"/>
+  <circle cx="870" cy="752" r="66" fill="#c084fc" fill-opacity="0.55"/>
+  <circle cx="870" cy="752" r="34" fill="#f5d0fe"/>
+  <!-- Panel 4 -->
+  <rect x="0" y="906" width="660" height="294" fill="#ffffff"/>
+  <rect x="660" y="906" width="420" height="294" fill="#0c0a09"/>
+  <circle cx="870" cy="1053" r="130" fill="#fbbf24" fill-opacity="0.22"/>
+  <circle cx="870" cy="1053" r="96" fill="#f472b6" fill-opacity="0.3"/>
+  <circle cx="870" cy="1053" r="64" fill="#38bdf8" fill-opacity="0.55"/>
+  <circle cx="870" cy="1053" r="32" fill="#ffffff"/>
+  <path d="M870 915 L870 1190 M735 1053 L1005 1053" stroke="#ffffff" stroke-opacity="0.7" stroke-width="4"/>
+</svg>`,
+    defaultLayers: [
+      {
+        id: "tier-1",
+        text: "Typing a meme in MS Paint",
+        x: 0.305,
+        y: 0.125,
+        maxWidth: 0.56,
+        fontSize: 0.04,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#0f172a",
+        stroke: "#000000",
+        strokeWidth: 0,
+        uppercase: false,
+        align: "center",
+      },
+      {
+        id: "tier-2",
+        text: "Using an online template site",
+        x: 0.305,
+        y: 0.375,
+        maxWidth: 0.56,
+        fontSize: 0.04,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#0f172a",
+        stroke: "#000000",
+        strokeWidth: 0,
+        uppercase: false,
+        align: "center",
+      },
+      {
+        id: "tier-3",
+        text: "Creating memes with zero login on meme.humza.website",
+        x: 0.305,
+        y: 0.625,
+        maxWidth: 0.56,
+        fontSize: 0.036,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#0f172a",
+        stroke: "#000000",
+        strokeWidth: 0,
+        uppercase: false,
+        align: "center",
+      },
+      {
+        id: "tier-4",
+        text: "Letting an AI agent draft JSON docs over MCP",
+        x: 0.305,
+        y: 0.875,
+        maxWidth: 0.56,
+        fontSize: 0.038,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#0f172a",
+        stroke: "#000000",
+        strokeWidth: 0,
+        uppercase: false,
+        align: "center",
+      },
+    ],
+  },
+  {
+    id: "hot-take-banner",
+    slug: "hot-take-banner",
+    name: "Hot Take / Change My Mind",
+    description: "Clean editorial statement card built for Instagram carousels, lore drops, and spicy takes.",
+    category: "statement",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["statement", "hot-take", "instagram", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <defs>
+    <linearGradient id="ht" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="url(#ht)"/>
+  <rect x="78" y="180" width="924" height="720" rx="40" fill="#fafafa" stroke="#e2e8f0" stroke-width="6"/>
+  <rect x="78" y="180" width="924" height="92" rx="40" fill="#4f46e5"/>
+  <rect x="78" y="232" width="924" height="40" fill="#4f46e5"/>
+  <text x="540" y="238" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="30" fill="#e0e7ff" letter-spacing="5">UNSOLICITED LORE DROP</text>
+  <rect x="190" y="742" width="700" height="78" rx="18" fill="#0f172a"/>
+  <text x="540" y="792" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="32" fill="#f8fafc" letter-spacing="4">CHANGE MY MIND</text>
+</svg>`,
+    defaultLayers: [
+      {
+        id: "take",
+        text: "A well-timed PNG beats a 40-slide strategy deck every single time.",
+        x: 0.5,
+        y: 0.49,
+        maxWidth: 0.74,
+        fontSize: 0.056,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#0f172a",
+        stroke: "#000000",
+        strokeWidth: 0,
+        uppercase: false,
+        align: "center",
+      },
+    ],
+  },
+];
+
+export function getTemplateById(id: string): Template | undefined {
+  return STARTER_TEMPLATES.find((t) => t.id === id || t.slug === id);
+}
+
+export function svgToDataUri(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}

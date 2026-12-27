@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "meme-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-27",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "ENVIRONMENT": "local",
+    "CORS_ORIGIN": "http://localhost:5173"
+  }
+}

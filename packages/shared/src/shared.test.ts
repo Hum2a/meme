@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import {
+  MemeDocumentSchema,
+  SCHEMA_VERSION,
+  STARTER_TEMPLATES,
+  buildAlgorithmLoreCaption,
+  checkCaptionSafety,
+} from "./index";
+
+describe("@meme/shared", () => {
+  it("ships only original/CC0/licensed starter templates with valid schemas", () => {
+    expect(STARTER_TEMPLATES.length).toBeGreaterThanOrEqual(4);
+    for (const tpl of STARTER_TEMPLATES) {
+      expect(["original", "cc0", "licensed"]).toContain(tpl.license);
+      expect(tpl.defaultLayers.length).toBeGreaterThan(0);
+      const doc = MemeDocumentSchema.parse({
+        schemaVersion: SCHEMA_VERSION,
+        templateId: tpl.id,
+        width: tpl.width,
+        height: tpl.height,
+        layers: tpl.defaultLayers,
+      });
+      expect(doc.templateId).toBe(tpl.id);
+    }
+  });
+
+  it("blocks personal names in @unsolicited.lore.drops captions", () => {
+    const unsafe = checkCaptionSafety("Shoutout to Humza for building this!");
+    expect(unsafe.ok).toBe(false);
+    expect(unsafe.flaggedTerms).toContain("humza");
+
+    const safe = checkCaptionSafety(
+      buildAlgorithmLoreCaption(["WHEN PROD WORKS", "NO ONE TOUCHES IT"], "Classic Image Macro")
+    );
+    expect(safe.ok).toBe(true);
+    expect(safe.flaggedTerms).toEqual([]);
+  });
+});

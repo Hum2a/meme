@@ -1,0 +1,20 @@
+{
+  "name": "meme-humza-website",
+  "private": true,
+  "version": "0.1.0",
+  "description": "meme.humza.website — meme generator for humans and AI agents",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace @meme/web run dev",
+    "dev:api": "npm --workspace @meme/api run dev",
+    "build": "npm --workspace @meme/shared run build && npm --workspace @meme/web run build",
+    "typecheck": "npm --workspace @meme/shared run typecheck && npm --workspace @meme/api run typecheck && npm --workspace @meme/render-worker run typecheck && npm --workspace @meme/web run typecheck",
+    "test": "npm --workspace @meme/shared run test && npm --workspace @meme/api run test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
