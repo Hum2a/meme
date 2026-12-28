@@ -31,3 +31,5 @@ export * from "./panel-layouts";
 export * from "./template-tools";
 export * from "./bubbles";
 export * from "./prompt-to-meme";
+export * from "./stickers";
+export * from "./media-trim";
