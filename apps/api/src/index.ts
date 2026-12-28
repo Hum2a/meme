@@ -32,9 +32,25 @@ import {
   InMemoryTokenBucketLimiter,
   createRateLimitMiddleware,
 } from "./lib/rate-limiter";
+import {
+  InMemoryFeatureFlagStore,
+  buildPublicFlagsResponse,
+} from "./lib/feature-flags";
+import {
+  TelemetryEventSchema,
+  describeActor,
+  getAuditEventCount,
+  getTelemetrySummary,
+  isAdminRequest,
+  listAuditEvents,
+  recordAuditEvent,
+  recordTelemetryEvent,
+  resolveRequestAuth,
+} from "./lib/admin";
 
 type Bindings = {
   ENVIRONMENT?: string;
+  ADMIN_EMAILS?: string;
   CORS_ORIGIN?: string;
   PUBLIC_ORIGIN?: string;
   ASSETS?: Fetcher;
@@ -45,6 +61,25 @@ type Bindings = {
 export const app = new Hono<{ Bindings: Bindings }>();
 
 const rateLimiter = new InMemoryTokenBucketLimiter();
+
+export const featureFlags = new InMemoryFeatureFlagStore({
+  onAudit: (entry) => {
+    recordAuditEvent({
+      actor: entry.actor,
+      action: "flag.toggled",
+      target: entry.key,
+      detail: {
+        previousEnabled: entry.previousEnabled,
+        nextEnabled: entry.nextEnabled,
+      },
+      timestamp: entry.updatedAt,
+    });
+  },
+});
+
+const ToggleFlagSchema = z.object({
+  enabled: z.boolean(),
+});
 
 app.use("*", async (c, next) => {
   const origin = c.env?.CORS_ORIGIN || c.req.header("origin") || "*";
@@ -969,6 +1004,94 @@ app.post("/api/v1/mcp", async (c) => {
     { jsonrpc: "2.0", id: rpc.id ?? null, error: { code: -32601, message: `Method not found: ${rpc.method}` } },
     404
   );
+});
+
+// --- Feature Flags, Telemetry & Admin Observability ---
+
+app.get("/api/v1/flags", (c) => {
+  return c.json(buildPublicFlagsResponse(featureFlags));
+});
+
+app.post("/api/v1/telemetry", async (c) => {
+  const raw = await c.req.json().catch(() => null);
+  const parsed = TelemetryEventSchema.safeParse(raw);
+  if (!parsed.success) {
+    return c.json({ ok: false, error: "invalid_telemetry_event", issues: parsed.error.issues }, 400);
+  }
+  const stored = recordTelemetryEvent(parsed.data);
+  return c.json({ ok: true, id: stored.id, acceptedAt: stored.receivedAt }, 202);
+});
+
+app.get("/api/v1/admin/overview", async (c) => {
+  const auth = await resolveRequestAuth(
+    c.env?.DB,
+    c.req.header("cookie"),
+    c.req.header("authorization")
+  );
+  if (!isAdminRequest(c, auth.user, auth.apiKeyScopes)) {
+    return c.json({ error: "forbidden" }, 403);
+  }
+
+  const telemetry = getTelemetrySummary();
+  return c.json({
+    ok: true,
+    environment: c.env?.ENVIRONMENT ?? "local",
+    bindings: {
+      d1: Boolean(c.env?.DB),
+      r2: Boolean(c.env?.MEDIA),
+      assets: Boolean(c.env?.ASSETS),
+    },
+    flags: buildPublicFlagsResponse(featureFlags),
+    auditCount: getAuditEventCount(),
+    telemetry: {
+      total: telemetry.total,
+      errorCount: telemetry.errorCount,
+      webVitalCount: telemetry.webVitalCount,
+      perfMarkCount: telemetry.perfMarkCount,
+    },
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.post("/api/v1/admin/flags/:key", async (c) => {
+  const auth = await resolveRequestAuth(
+    c.env?.DB,
+    c.req.header("cookie"),
+    c.req.header("authorization")
+  );
+  if (!isAdminRequest(c, auth.user, auth.apiKeyScopes, { requireWrite: true })) {
+    return c.json({ error: "forbidden" }, 403);
+  }
+
+  const key = c.req.param("key");
+  if (!featureFlags.get(key)) {
+    return c.json({ error: "flag_not_found", key }, 404);
+  }
+
+  const raw = await c.req.json().catch(() => null);
+  const parsed = ToggleFlagSchema.safeParse(raw);
+  if (!parsed.success) {
+    return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
+  }
+
+  const updated = featureFlags.setFlag(key, parsed.data.enabled, describeActor(auth));
+  return c.json({ ok: true, flag: updated });
+});
+
+app.get("/api/v1/admin/audit", async (c) => {
+  const auth = await resolveRequestAuth(
+    c.env?.DB,
+    c.req.header("cookie"),
+    c.req.header("authorization")
+  );
+  if (!isAdminRequest(c, auth.user, auth.apiKeyScopes)) {
+    return c.json({ error: "forbidden" }, 403);
+  }
+
+  const limitParam = Number(c.req.query("limit") ?? 50);
+  const limit = Number.isFinite(limitParam) ? limitParam : 50;
+  const events = listAuditEvents(limit);
+  return c.json({ ok: true, events, total: getAuditEventCount() });
 });
 
 // Single-worker CDN route backed by R2 MEDIA binding
