@@ -1,0 +1,6 @@
+# RFC 9116 security.txt for https://meme.humza.website
+Contact: https://github.com/Hum2a/meme/security/advisories/new
+Expires: 2027-12-27T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://meme.humza.website/.well-known/security.txt
+Policy: https://github.com/Hum2a/meme/blob/main/SECURITY.md

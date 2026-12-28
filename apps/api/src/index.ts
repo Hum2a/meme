@@ -69,6 +69,9 @@ import {
   checkSignupVelocity,
   isDisposableEmail,
 } from "./lib/abuse-guard";
+import { buildSecurityHeaders } from "./lib/security-headers";
+
+const DEFAULT_SECURITY_HEADERS = buildSecurityHeaders({ reportOnly: true, enableHsts: true });
 
 const ALLOWED_UPLOAD_MIME_TYPES = new Set([
   "image/png",
@@ -131,9 +134,9 @@ app.use("*", async (c, next) => {
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
   })(c, next);
-  c.header("X-Content-Type-Options", "nosniff");
-  c.header("Referrer-Policy", "strict-origin-when-cross-origin");
-  c.header("X-Frame-Options", "SAMEORIGIN");
+  for (const [k, v] of Object.entries(DEFAULT_SECURITY_HEADERS)) {
+    c.header(k, v);
+  }
   return res;
 });
 

@@ -20,3 +20,5 @@ export * from "./templates-pack-5";
 export * from "./rbac";
 export * from "./ig-formats";
 export * from "./search";
+export * from "./text-security";
+export * from "./cwv-budgets";
