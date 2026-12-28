@@ -35,3 +35,5 @@ export * from "./stickers";
 export * from "./media-trim";
 export * from "./shapes";
 export * from "./drawing";
+export * from "./funnel";
+export * from "./pricing";
