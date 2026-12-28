@@ -25,3 +25,5 @@ export * from "./cwv-budgets";
 export * from "./comments";
 export * from "./leaderboards";
 export * from "./feed";
+export * from "./mcp-meta";
+export * from "./prompt-library";
