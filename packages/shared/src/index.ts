@@ -7,3 +7,4 @@ export * from "./growth";
 export * from "./feedback-loop";
 export * from "./experiments";
 export * from "./safety";
+export * from "./discovery";
