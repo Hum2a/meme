@@ -149,6 +149,32 @@ export default function App() {
       .catch(() => {});
   }, []);
 
+  // Global clipboard image paste (Ctrl+V) for instant BYO background loading
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (!file) continue;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === "string") {
+              setCustomBackground(reader.result);
+              setActiveTab("editor");
+              flash("Pasted BYO image from clipboard");
+            }
+          };
+          reader.readAsDataURL(file);
+          break;
+        }
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [setCustomBackground]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
@@ -548,7 +574,23 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="w-full max-w-[560px]">
+              <div
+                className="w-full max-w-[560px]"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const file = e.dataTransfer.files?.[0];
+                  if (!file || !file.type.startsWith("image/")) return;
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    if (typeof reader.result === "string") {
+                      setCustomBackground(reader.result);
+                      flash(`Dropped BYO image: ${file.name}`);
+                    }
+                  };
+                  reader.readAsDataURL(file);
+                }}
+              >
                 <MemeCanvas
                   doc={doc}
                   selectedLayerId={selectedLayerId}

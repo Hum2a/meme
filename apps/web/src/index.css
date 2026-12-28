@@ -27,3 +27,11 @@ body {
     radial-gradient(ellipse 60% 40% at 95% 10%, var(--surface-aurora-2), transparent);
   min-height: 100vh;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
