@@ -927,8 +927,8 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {STARTER_TEMPLATES.filter((t) => {
+            {(() => {
+              const filtered = STARTER_TEMPLATES.filter((t) => {
                 const catOk = templateCategory === "all" || t.category === templateCategory;
                 const q = templateQuery.trim().toLowerCase();
                 const qOk =
@@ -937,43 +937,80 @@ export default function App() {
                   t.description.toLowerCase().includes(q) ||
                   t.tags.some((tag) => tag.toLowerCase().includes(q));
                 return catOk && qOk;
-              }).map((tpl) => (
-                <div
-                  key={tpl.id}
-                  className="rounded-2xl overflow-hidden bg-zinc-900/70 border border-zinc-800 flex flex-col"
-                >
-                  <div className="aspect-square bg-zinc-950 p-3 flex items-center justify-center">
-                    <img
-                      src={svgToDataUri(tpl.artworkSvg)}
-                      alt={tpl.name}
-                      className="max-h-full max-w-full rounded-xl"
-                    />
-                  </div>
-                  <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-semibold text-sm truncate">{tpl.name}</h3>
-                        <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 shrink-0">
-                          {tpl.license}
-                        </span>
-                      </div>
-                      <p className="text-xs text-zinc-400 mt-1 line-clamp-2">{tpl.description}</p>
+              });
+              if (filtered.length === 0) {
+                return (
+                  <div className="py-14 rounded-2xl bg-zinc-900/50 border border-dashed border-zinc-800 text-center space-y-3">
+                    <p className="text-sm font-medium text-zinc-200">
+                      No templates match &ldquo;{templateQuery}&rdquo;
+                    </p>
+                    <p className="text-xs text-zinc-500">
+                      Clear your filters or jump into a random original template.
+                    </p>
+                    <div className="flex items-center justify-center gap-2">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => { setTemplateQuery(""); setTemplateCategory("all"); }}
+                      >
+                        Clear Filters
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => {
+                          const pick = STARTER_TEMPLATES[Math.floor(Math.random() * STARTER_TEMPLATES.length)];
+                          selectTemplate(pick.id);
+                          setActiveTab("editor");
+                        }}
+                      >
+                        Surprise Me
+                      </Button>
                     </div>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      className="w-full"
-                      onClick={() => {
-                        selectTemplate(tpl.id);
-                        setActiveTab("editor");
-                      }}
-                    >
-                      Use Template
-                    </Button>
                   </div>
+                );
+              }
+              return (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {filtered.map((tpl) => (
+                    <div
+                      key={tpl.id}
+                      className="rounded-2xl overflow-hidden bg-zinc-900/70 border border-zinc-800 flex flex-col"
+                    >
+                      <div className="aspect-square bg-zinc-950 p-3 flex items-center justify-center">
+                        <img
+                          src={svgToDataUri(tpl.artworkSvg)}
+                          alt={tpl.name}
+                          className="max-h-full max-w-full rounded-xl"
+                        />
+                      </div>
+                      <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="font-semibold text-sm truncate">{tpl.name}</h3>
+                            <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 shrink-0">
+                              {tpl.license}
+                            </span>
+                          </div>
+                          <p className="text-xs text-zinc-400 mt-1 line-clamp-2">{tpl.description}</p>
+                        </div>
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          className="w-full"
+                          onClick={() => {
+                            selectTemplate(tpl.id);
+                            setActiveTab("editor");
+                          }}
+                        >
+                          Use Template
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              );
+            })()}
           </div>
         )}
 

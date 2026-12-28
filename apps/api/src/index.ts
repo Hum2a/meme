@@ -510,9 +510,17 @@ app.delete("/api/v1/auth/api-keys/:id", async (c) => {
 
 app.get("/api/v1/templates", (c) => {
   const category = c.req.query("category");
-  const items = category
-    ? ALL_TEMPLATES.filter((t) => t.category === category)
-    : ALL_TEMPLATES;
+  const q = c.req.query("q")?.trim().toLowerCase();
+  const items = ALL_TEMPLATES.filter((t) => {
+    const catOk = !category || t.category === category;
+    const qOk =
+      !q ||
+      t.name.toLowerCase().includes(q) ||
+      t.description.toLowerCase().includes(q) ||
+      t.category.toLowerCase().includes(q) ||
+      t.tags.some((tag) => tag.toLowerCase().includes(q));
+    return catOk && qOk;
+  });
   return c.json({ templates: items, total: items.length });
 });
 
@@ -793,7 +801,16 @@ app.post("/api/v1/mcp", async (c) => {
 
     if (toolName === "list_templates") {
       const cat = typeof args.category === "string" ? args.category : undefined;
-      const items = cat ? ALL_TEMPLATES.filter((t) => t.category === cat) : ALL_TEMPLATES;
+      const q = typeof args.q === "string" ? args.q.trim().toLowerCase() : "";
+      const items = ALL_TEMPLATES.filter((t) => {
+        const catOk = !cat || t.category === cat;
+        const qOk =
+          !q ||
+          t.name.toLowerCase().includes(q) ||
+          t.description.toLowerCase().includes(q) ||
+          t.tags.some((tag) => tag.toLowerCase().includes(q));
+        return catOk && qOk;
+      });
       return reply({ content: [{ type: "text", text: JSON.stringify({ templates: items, total: items.length }) }] });
     }
 
