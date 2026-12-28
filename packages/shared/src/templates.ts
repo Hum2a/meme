@@ -519,6 +519,116 @@ export const STARTER_TEMPLATES: Template[] = [
       },
     ],
   },
+  {
+    id: "four-step-plan",
+    slug: "four-step-plan",
+    name: "Four-Step Master Plan",
+    description: "Original 2x2 storyboard grid where step 4 takes an unexpected plot twist.",
+    category: "escalation",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["4-panel", "plan", "twist", "storyboard", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#09090b"/>
+  <rect x="24" y="24" width="504" height="504" rx="28" fill="#18181b" stroke="#3f3f46" stroke-width="4"/>
+  <rect x="552" y="24" width="504" height="504" rx="28" fill="#18181b" stroke="#3f3f46" stroke-width="4"/>
+  <rect x="24" y="552" width="504" height="504" rx="28" fill="#18181b" stroke="#3f3f46" stroke-width="4"/>
+  <rect x="552" y="552" width="504" height="504" rx="28" fill="#2e1065" stroke="#a855f7" stroke-width="4"/>
+  <text x="72" y="96" font-family="ui-monospace, monospace" font-weight="800" font-size="34" fill="#a1a1aa">01</text>
+  <text x="600" y="96" font-family="ui-monospace, monospace" font-weight="800" font-size="34" fill="#a1a1aa">02</text>
+  <text x="72" y="624" font-family="ui-monospace, monospace" font-weight="800" font-size="34" fill="#a1a1aa">03</text>
+  <text x="600" y="624" font-family="ui-monospace, monospace" font-weight="800" font-size="34" fill="#d8b4fe">04 (?)</text>
+</svg>`,
+    defaultLayers: [
+      { id: "s1", text: "Write a clean MVP plan", x: 0.255, y: 0.28, maxWidth: 0.4, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "s2", text: "Ship to production in one night", x: 0.745, y: 0.28, maxWidth: 0.4, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "s3", text: "Wake up to 1,220 more tickets", x: 0.255, y: 0.76, maxWidth: 0.4, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "s4", text: "Wake up to 1,220 more tickets", x: 0.745, y: 0.76, maxWidth: 0.4, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f3e8ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+    ],
+  },
+  {
+    id: "everything-is-fine",
+    slug: "everything-is-fine",
+    name: "This Is Completely Fine",
+    description: "Original warm-amber chaos card for calm optimism during an outage.",
+    category: "classic",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["chaos", "fine", "outage", "classic", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <defs>
+    <linearGradient id="fire" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#991b1b"/>
+      <stop offset="45%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="url(#fire)"/>
+  <rect x="260" y="640" width="560" height="240" rx="20" fill="#78350f"/>
+  <rect x="440" y="530" width="200" height="120" rx="24" fill="#fef3c7"/>
+  <text x="540" y="608" text-anchor="middle" font-family="system-ui, sans-serif" font-size="68">☕</text>
+  <path d="M120 1080 Q180 760 240 940 Q280 820 340 1080 Z" fill="#facc15" fill-opacity="0.45"/>
+  <path d="M740 1080 Q800 720 860 920 Q920 790 980 1080 Z" fill="#fb923c" fill-opacity="0.5"/>
+</svg>`,
+    defaultLayers: [
+      { id: "top", text: "ME WATCHING 47 ALERTS FIRE AT 3 AM", x: 0.5, y: 0.16, maxWidth: 0.88, fontSize: 0.056, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#fef3c7", stroke: "#451a03", strokeWidth: 6, uppercase: true, align: "center" },
+      { id: "bottom", text: "THIS IS FINE.", x: 0.5, y: 0.88, maxWidth: 0.88, fontSize: 0.075, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#ffffff", stroke: "#000000", strokeWidth: 7, uppercase: true, align: "center" },
+    ],
+  },
+  {
+    id: "alignment-2x2",
+    slug: "alignment-2x2",
+    name: "2×2 Alignment Matrix",
+    description: "Clean quadrant grid for classifying takes, tools, or chaotic decisions.",
+    category: "comparison",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["matrix", "quadrant", "alignment", "chart", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#09090b"/>
+  <rect x="64" y="64" width="460" height="460" rx="24" fill="#052e16" stroke="#22c55e" stroke-opacity="0.5" stroke-width="3"/>
+  <rect x="556" y="64" width="460" height="460" rx="24" fill="#172554" stroke="#60a5fa" stroke-opacity="0.5" stroke-width="3"/>
+  <rect x="64" y="556" width="460" height="460" rx="24" fill="#451a03" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="3"/>
+  <rect x="556" y="556" width="460" height="460" rx="24" fill="#4c0519" stroke="#fb7185" stroke-opacity="0.5" stroke-width="3"/>
+</svg>`,
+    defaultLayers: [
+      { id: "q1", text: "LAWFUL GOOD", x: 0.27, y: 0.27, maxWidth: 0.36, fontSize: 0.042, fontFamily: "ui-monospace, monospace", fill: "#bbf7d0", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "q2", text: "CHAOTIC GOOD", x: 0.73, y: 0.27, maxWidth: 0.36, fontSize: 0.042, fontFamily: "ui-monospace, monospace", fill: "#bfdbfe", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "q3", text: "LAWFUL CHAOTIC", x: 0.27, y: 0.73, maxWidth: 0.36, fontSize: 0.042, fontFamily: "ui-monospace, monospace", fill: "#fde68a", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "q4", text: "PURE GOBLIN MODE", x: 0.73, y: 0.73, maxWidth: 0.36, fontSize: 0.042, fontFamily: "ui-monospace, monospace", fill: "#fecdd3", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+    ],
+  },
+  {
+    id: "distracted-focus",
+    slug: "distracted-focus",
+    name: "Distracted Attention (3-Slot)",
+    description: "Minimal geometric three-spotlight layout for shiny-object syndrome jokes.",
+    category: "choice",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["distracted", "focus", "3-slot", "shiny", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#0f172a"/>
+  <circle cx="240" cy="540" r="185" fill="#ec4899" fill-opacity="0.2" stroke="#f472b6" stroke-width="5"/>
+  <circle cx="560" cy="480" r="165" fill="#6366f1" fill-opacity="0.22" stroke="#818cf8" stroke-width="5"/>
+  <circle cx="850" cy="560" r="150" fill="#334155" fill-opacity="0.45" stroke="#94a3b8" stroke-width="4"/>
+  <path d="M405 510 L350 520" stroke="#f472b6" stroke-width="8" stroke-dasharray="10 10"/>
+  <text x="540" y="130" text-anchor="middle" font-family="ui-monospace, monospace" font-size="26" fill="#94a3b8" letter-spacing="4">ATTENTION SPLIT</text>
+</svg>`,
+    defaultLayers: [
+      { id: "shiny", text: "NEW SIDE PROJECT", x: 0.22, y: 0.5, maxWidth: 0.28, fontSize: 0.038, fontFamily: "'Inter', system-ui, sans-serif", fill: "#fce7f3", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "me", text: "ME", x: 0.52, y: 0.45, maxWidth: 0.22, fontSize: 0.048, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#e0e7ff", stroke: "#000000", strokeWidth: 4, uppercase: true, align: "center" },
+      { id: "duty", text: "EXISTING TODO LIST", x: 0.79, y: 0.52, maxWidth: 0.24, fontSize: 0.034, fontFamily: "'Inter', system-ui, sans-serif", fill: "#e2e8f0", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+    ],
+  },
 ];
 
 export function getTemplateById(id: string): Template | undefined {

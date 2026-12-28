@@ -19,11 +19,13 @@ import {
   Download,
   FileJson,
   Grid,
+  Images,
   LayoutGrid,
   LogIn,
   MessageSquareText,
   Plus,
   Redo2,
+  Search,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -35,11 +37,12 @@ import {
 import { useEditorStore } from "./store/editor";
 import { MemeCanvas } from "./components/MemeCanvas";
 import { AuthModal, type AuthUser } from "./components/AuthModal";
+import { GalleryTab } from "./components/GalleryTab";
 import { Button } from "./components/ui/button";
 import { exportCanvasToBlob } from "./lib/canvas-renderer";
 import { cn } from "./lib/utils";
 
-type TabId = "editor" | "templates" | "captions" | "agent";
+type TabId = "editor" | "templates" | "gallery" | "captions" | "agent";
 
 const MCP_TOOLS_PREVIEW = [
   {
@@ -72,6 +75,8 @@ export default function App() {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [savedUrl, setSavedUrl] = useState<string | null>(null);
   const [jsonImportText, setJsonImportText] = useState("");
+  const [templateQuery, setTemplateQuery] = useState("");
+  const [templateCategory, setTemplateCategory] = useState<string>("all");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -104,6 +109,29 @@ export default function App() {
     redo,
     toDocument,
   } = useEditorStore();
+
+  const handleRemixBySlug = async (slug: string) => {
+    const res = await fetch(`/api/v1/memes/${encodeURIComponent(slug)}`);
+    if (!res.ok) {
+      flash(`Could not load meme ${slug}`);
+      return;
+    }
+    const data = (await res.json()) as { document?: unknown };
+    if (!data.document) return;
+    const loaded = loadFromJson(JSON.stringify(data.document));
+    if (loaded.ok) {
+      setActiveTab("editor");
+      flash(`Loaded ${slug} into editor — ready to remix!`);
+    }
+  };
+
+  useEffect(() => {
+    const m = window.location.pathname.match(/^\/m\/([a-zA-Z0-9_-]+)/);
+    if (m?.[1]) {
+      void handleRemixBySlug(m[1]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     void fetch("/api/v1/auth/me", { credentials: "include" })
@@ -292,6 +320,7 @@ export default function App() {
                 [
                   { id: "editor", label: "Editor", icon: Wand2 },
                   { id: "templates", label: "Templates", icon: LayoutGrid },
+                  { id: "gallery", label: "Gallery", icon: Images },
                   { id: "captions", label: "Lore Mode", icon: MessageSquareText },
                   { id: "agent", label: "Agent / MCP", icon: Bot },
                 ] as const
@@ -762,16 +791,53 @@ export default function App() {
 
         {activeTab === "templates" && (
           <div className="space-y-6">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">
-                Original &amp; CC0 Template Catalogue ({STARTER_TEMPLATES.length})
-              </h1>
-              <p className="text-sm text-zinc-400 mt-1">
-                Zero ripped franchise stills or watermarks. Every starter template is original parametric SVG artwork with full license metadata (PRJ-4178).
-              </p>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight">
+                  Original &amp; CC0 Template Catalogue ({STARTER_TEMPLATES.length})
+                </h1>
+                <p className="text-sm text-zinc-400 mt-1">
+                  Zero ripped franchise stills or watermarks. Every starter template is original parametric SVG artwork with full license metadata (PRJ-4178).
+                </p>
+              </div>
+              <div className="relative w-full sm:w-64">
+                <Search className="h-3.5 w-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={templateQuery}
+                  onChange={(e) => setTemplateQuery(e.target.value)}
+                  placeholder="Search templates..."
+                  className="w-full rounded-xl bg-zinc-900 border border-zinc-800 pl-8 pr-3 py-1.5 text-xs text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {["all", "classic", "comparison", "escalation", "choice", "statement"].map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setTemplateCategory(cat)}
+                  className={cn(
+                    "px-3 py-1 rounded-lg text-xs capitalize border cursor-pointer transition-colors",
+                    templateCategory === cat
+                      ? "bg-indigo-500/20 border-indigo-400/50 text-indigo-200"
+                      : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200"
+                  )}
+                >
+                  {cat}
+                </button>
+              ))}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {STARTER_TEMPLATES.map((tpl) => (
+              {STARTER_TEMPLATES.filter((t) => {
+                const catOk = templateCategory === "all" || t.category === templateCategory;
+                const q = templateQuery.trim().toLowerCase();
+                const qOk =
+                  !q ||
+                  t.name.toLowerCase().includes(q) ||
+                  t.description.toLowerCase().includes(q) ||
+                  t.tags.some((tag) => tag.toLowerCase().includes(q));
+                return catOk && qOk;
+              }).map((tpl) => (
                 <div
                   key={tpl.id}
                   className="rounded-2xl overflow-hidden bg-zinc-900/70 border border-zinc-800 flex flex-col"
@@ -809,6 +875,10 @@ export default function App() {
               ))}
             </div>
           </div>
+        )}
+
+        {activeTab === "gallery" && (
+          <GalleryTab onRemix={handleRemixBySlug} onNotify={flash} />
         )}
 
         {activeTab === "captions" && (

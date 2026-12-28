@@ -42,12 +42,16 @@ export const app = new Hono<{ Bindings: Bindings }>();
 
 app.use("*", async (c, next) => {
   const origin = c.env?.CORS_ORIGIN || c.req.header("origin") || "*";
-  return cors({
+  const res = await cors({
     origin,
     credentials: true,
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
   })(c, next);
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("Referrer-Policy", "strict-origin-when-cross-origin");
+  c.header("X-Frame-Options", "SAMEORIGIN");
+  return res;
 });
 
 const RegisterSchema = z.object({
@@ -189,6 +193,25 @@ app.get("/api/v1/health", (c) => {
       assets: Boolean(c.env?.ASSETS),
     },
     timestamp: new Date().toISOString(),
+  });
+});
+
+app.get("/api/v1/stats", async (c) => {
+  const db = c.env?.DB;
+  let savedMemes = 0;
+  let usersCount = 0;
+  if (db) {
+    const m = await db.prepare(`SELECT COUNT(*) as n FROM memes`).first<{ n: number }>();
+    const u = await db.prepare(`SELECT COUNT(*) as n FROM users`).first<{ n: number }>();
+    savedMemes = Number(m?.n ?? 0);
+    usersCount = Number(u?.n ?? 0);
+  }
+  return c.json({
+    templates: STARTER_TEMPLATES.length,
+    mcpTools: MCP_TOOLS.length,
+    savedMemes,
+    users: usersCount,
+    defaultAiSpendCapUsd: DEFAULT_AI_SPEND_CAP_USD,
   });
 });
 
@@ -572,6 +595,26 @@ app.put("/api/v1/memes/:slug/image", async (c) => {
   return c.json({ ok: true, key, imageCdnUrl: `${origin}/cdn/${key}`, bytes: body.byteLength });
 });
 
+app.delete("/api/v1/memes/:slug", async (c) => {
+  const db = c.env?.DB;
+  const user = await getSessionUser(db, c.req.header("cookie"), c.req.header("authorization"));
+  if (!db || !user) return c.json({ error: "unauthorized" }, 401);
+  const slug = c.req.param("slug");
+  const existing = await db
+    .prepare(`SELECT id, slug, owner_user_id FROM memes WHERE slug = ? OR id = ?`)
+    .bind(slug, slug)
+    .first<{ id: string; slug: string; owner_user_id: string | null }>();
+  if (!existing) return c.json({ error: "meme_not_found" }, 404);
+  if (existing.owner_user_id !== user.id && user.role !== "admin" && user.role !== "owner") {
+    return c.json({ error: "forbidden" }, 403);
+  }
+  await db.prepare(`DELETE FROM memes WHERE id = ?`).bind(existing.id).run();
+  if (c.env?.MEDIA) {
+    await c.env.MEDIA.delete(`memes/${existing.slug}.png`);
+  }
+  return c.json({ ok: true, deleted: existing.slug });
+});
+
 // --- Captions & AI Cost Gate ---
 
 app.post("/api/v1/captions/check", async (c) => {
@@ -827,6 +870,27 @@ app.get("/cdn/*", async (c) => {
   headers.set("etag", obj.httpEtag);
   headers.set("cache-control", "public, max-age=31536000, immutable");
   return new Response(obj.body, { headers });
+});
+
+// Rich OG preview injection for shareable /m/:slug meme links
+app.get("/m/:slug", async (c) => {
+  if (!c.env?.ASSETS) return c.json({ error: "assets_binding_missing" }, 404);
+  const slug = c.req.param("slug");
+  const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
+  const indexRes = await c.env.ASSETS.fetch(new Request(`${origin}/index.html`));
+  const html = await indexRes.text();
+
+  const ogImage = `${origin}/cdn/memes/${encodeURIComponent(slug)}.png`;
+  const title = `Meme ${slug} — meme.humza.website`;
+  const metaTags = `
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="Remix this meme in under 30 seconds — zero login, zero watermark, MCP parity for agents." />
+    <meta property="og:image" content="${ogImage}" />
+    <meta property="og:url" content="${origin}/m/${encodeURIComponent(slug)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+  `;
+  const enriched = html.replace("</head>", `${metaTags}\n</head>`);
+  return c.html(enriched);
 });
 
 // Single-worker SPA fallback
