@@ -227,6 +227,31 @@ export default function App() {
     }
   };
 
+  const handleDownloadIgPack = async () => {
+    setBusy(true);
+    try {
+      const sizes = [
+        { label: "1x1", width: 1080, height: 1080 },
+        { label: "4x5", width: 1080, height: 1350 },
+        { label: "9x16", width: 1080, height: 1920 },
+      ];
+      for (const s of sizes) {
+        const blob = await exportCanvasToBlob({ ...doc, width: s.width, height: s.height }, "png");
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${activeTemplate.slug}-${s.label}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      flash("Exported IG Pack: 1:1, 4:5, and 9:16 PNGs");
+    } catch {
+      flash("IG Pack export failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleCopyImage = async () => {
     setBusy(true);
     try {
@@ -551,10 +576,14 @@ export default function App() {
                     </button>
                   ))}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button variant="secondary" size="sm" onClick={handleSaveToCloud} disabled={busy}>
                     <Sparkles className="h-3.5 w-3.5" />
                     Save to CDN
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={handleDownloadIgPack} disabled={busy} title="Download 1:1, 4:5, and 9:16 PNGs">
+                    <Download className="h-3.5 w-3.5" />
+                    IG Pack
                   </Button>
                   <Button variant="secondary" size="sm" onClick={handleCopyImage} disabled={busy}>
                     <Copy className="h-3.5 w-3.5" />
