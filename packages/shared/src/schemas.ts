@@ -17,7 +17,7 @@ export const TextAlignSchema = z.enum(["left", "center", "right"]);
 export type TextAlign = z.infer<typeof TextAlignSchema>;
 
 export const FONT_OPTIONS = [
-  { id: "impact", label: "Impact (Classic)", value: "Impact, 'Arial Black', sans-serif" },
+  { id: "impact", label: "Display Bold (Archivo / Impact)", value: "'Archivo Black', Anton, Impact, 'Arial Black', sans-serif" },
   { id: "inter", label: "Inter (Modern)", value: "'Inter', system-ui, sans-serif" },
   { id: "serif", label: "Georgia (Editorial)", value: "Georgia, 'Times New Roman', serif" },
   { id: "mono", label: "Mono (Terminal)", value: "ui-monospace, SFMono-Regular, Menlo, monospace" },

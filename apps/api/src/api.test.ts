@@ -3,13 +3,16 @@ import { app } from "./index";
 import { hashPassword, verifyPassword } from "./lib/auth";
 
 describe("@meme/api", () => {
-  it("responds ok on /api/v1/health with single-worker metadata", async () => {
+  it("responds ok on /api/v1/health and /api/v1/ready", async () => {
     const res = await app.request("/api/v1/health");
     expect(res.status).toBe(200);
     const json = (await res.json()) as { ok: boolean; version: string; architecture: string };
     expect(json.ok).toBe(true);
     expect(json.version).toBe("v1");
     expect(json.architecture).toBe("single-worker");
+
+    const ready = await app.request("/api/v1/ready");
+    expect(ready.status).toBe(200);
   });
 
   it("lists all 44 original starter templates and supports ?q= search", async () => {

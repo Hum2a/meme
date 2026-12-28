@@ -196,6 +196,23 @@ app.get("/api/v1/health", (c) => {
   });
 });
 
+app.get("/api/v1/ready", async (c) => {
+  let d1Ready = false;
+  if (c.env?.DB) {
+    try {
+      const row = await c.env.DB.prepare("SELECT 1 as ok").first<{ ok: number }>();
+      d1Ready = row?.ok === 1;
+    } catch {
+      d1Ready = false;
+    }
+  }
+  const ok = !c.env?.DB || d1Ready;
+  return c.json(
+    { ok, d1: d1Ready, r2: Boolean(c.env?.MEDIA), assets: Boolean(c.env?.ASSETS) },
+    ok ? 200 : 503
+  );
+});
+
 app.get("/api/v1/stats", async (c) => {
   const db = c.env?.DB;
   let savedMemes = 0;

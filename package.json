@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "npm --workspace @meme/web run dev",
     "dev:web": "npm --workspace @meme/web run dev",
     "dev:api": "npm --workspace @meme/api run dev",
     "build": "npm --workspace @meme/shared run build && npm --workspace @meme/web run build",
