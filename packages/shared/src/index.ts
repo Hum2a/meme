@@ -15,3 +15,5 @@ export * from "./providers";
 export * from "./remix";
 export * from "./export-presets";
 export * from "./animation";
+export * from "./cross-post";
+export * from "./templates-pack-5";

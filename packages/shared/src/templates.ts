@@ -2,6 +2,7 @@ import type { Template } from "./schemas";
 import { PACK_2_TEMPLATES } from "./templates-pack-2";
 import { PACK_3_TEMPLATES } from "./templates-pack-3";
 import { PACK_4_TEMPLATES } from "./templates-pack-4";
+import { TEMPLATES_PACK_5 } from "./templates-pack-5";
 
 /**
  * Original parametric SVG meme templates created specifically for meme.humza.website.
@@ -891,7 +892,7 @@ export const STARTER_TEMPLATES: Template[] = [
   },
 ];
 
-export const ALL_TEMPLATES: Template[] = [...STARTER_TEMPLATES, ...PACK_2_TEMPLATES, ...PACK_3_TEMPLATES, ...PACK_4_TEMPLATES];
+export const ALL_TEMPLATES: Template[] = [...STARTER_TEMPLATES, ...PACK_2_TEMPLATES, ...PACK_3_TEMPLATES, ...PACK_4_TEMPLATES, ...TEMPLATES_PACK_5];
 
 export function getTemplateById(id: string): Template | undefined {
   return ALL_TEMPLATES.find((t) => t.id === id || t.slug === id);

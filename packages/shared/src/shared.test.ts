@@ -13,8 +13,8 @@ import {
 } from "./index";
 
 describe("@meme/shared", () => {
-  it("ships only original/CC0/licensed templates (44 total) with valid unique schemas", () => {
-    expect(ALL_TEMPLATES.length).toBe(44);
+  it("ships only original/CC0/licensed templates (52 total) with valid unique schemas", () => {
+    expect(ALL_TEMPLATES.length).toBe(52);
     const ids = new Set<string>();
     for (const tpl of ALL_TEMPLATES) {
       expect(ids.has(tpl.id)).toBe(false);
