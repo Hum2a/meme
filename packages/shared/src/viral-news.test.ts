@@ -61,3 +61,30 @@ describe("viral-news pipeline", () => {
     expect(buildPostSvg(req, new Map())).toContain('width="1280" height="720"');
   });
 });
+
+describe("pretty formats", () => {
+  const cases: any[] = [
+    { format: "approve-reject", rejectText: "Selling the *best* player in January", approveText: "Keeping him and winning the league instead" },
+    { format: "two-buttons", headline: "PICK *ONE*", leftText: "Name the hippo something normal", rightText: "Name it after the group chat", subheadline: "THE ZOO, SWEATING" },
+    { format: "breaking-news", headline: "40-year-old fire truck *still* saves the day", subheadline: "DEVELOPING STORY" },
+    { format: "classic-macro", topText: "WHEN THE TEMPLATE", bottomText: "FINALLY LOOKS *GOOD*" },
+    { format: "hot-take-banner", headline: "A well-timed PNG beats a strategy deck" },
+    { format: "side-by-side", leftText: "Quick CSS tweak", rightText: "Rewriting the whole layout" },
+  ];
+  for (const c of cases) {
+    it(`${c.format} renders 1080x1350 Anton svg with image slots`, () => {
+      const req = CreatePostRequestSchema.parse({ ...c, backgroundImageUrl: "https://example.com/bg.jpg", subjectImageUrl: "https://example.com/s.jpg" });
+      const svg = buildPostSvg(req, new Map([[0, "data:image/jpeg;base64,AAA"], [1, "data:image/jpeg;base64,BBB"]]));
+      expect(svg).toContain('width="1080" height="1350"');
+      expect(svg).toContain("Anton");
+      expect(svg).toContain("<image");
+      expect(svg).not.toContain("*");
+    });
+  }
+  it("two-buttons long labels autofit (small font, no overlap by construction)", () => {
+    const req = CreatePostRequestSchema.parse({ format: "two-buttons", leftText: "An extremely long button label that would previously overlap everything", rightText: "Another very long label with many many words in it yes" });
+    const svg = buildPostSvg(req, new Map());
+    const sizes = [...svg.matchAll(/font-size="(\d+)"/g)].map(m => Number(m[1]));
+    expect(Math.min(...sizes)).toBeLessThan(56);
+  });
+});
