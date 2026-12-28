@@ -22,3 +22,6 @@ export * from "./ig-formats";
 export * from "./search";
 export * from "./text-security";
 export * from "./cwv-budgets";
+export * from "./comments";
+export * from "./leaderboards";
+export * from "./feed";
