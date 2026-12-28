@@ -51,33 +51,121 @@ function drawTextLayer(
   width: number,
   height: number
 ) {
+  if (layer.hidden === true) return;
+
   const displayText = layer.uppercase ? layer.text.toUpperCase() : layer.text;
   if (!displayText.trim()) return;
 
   const fontSizePx = Math.round(layer.fontSize * height);
+  const scale = width / 1080;
+  const maxWidthPx = layer.maxWidth * width;
+  const lineHeight = fontSizePx * 1.16;
+  const x = layer.x * width;
+  const y = layer.y * height;
+  const rotationRad = ((layer.rotation ?? 0) * Math.PI) / 180;
+  const opacity = layer.opacity ?? 1;
+  const shadowBlur = (layer.shadowBlur ?? 0) * scale;
+  const shadowColor = layer.shadowColor ?? "rgba(0,0,0,0.7)";
+  const preset = layer.effectPreset ?? "none";
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.translate(x, y);
+  if (rotationRad !== 0) {
+    ctx.rotate(rotationRad);
+  }
+
   ctx.font = `900 ${fontSizePx}px ${layer.fontFamily}`;
   ctx.textAlign = layer.align;
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
   ctx.miterLimit = 2;
 
-  const maxWidthPx = layer.maxWidth * width;
   const lines = wrapTextLines(ctx, displayText, maxWidthPx);
-  const lineHeight = fontSizePx * 1.16;
   const totalHeight = lines.length * lineHeight;
-  const startY = layer.y * height - totalHeight / 2 + lineHeight / 2;
-  const x = layer.x * width;
+  const startY = -totalHeight / 2 + lineHeight / 2;
+
+  const applyShadow = () => {
+    if (shadowBlur > 0) {
+      ctx.shadowBlur = shadowBlur;
+      ctx.shadowColor = shadowColor;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+    } else {
+      ctx.shadowBlur = 0;
+      ctx.shadowColor = "transparent";
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+    }
+  };
 
   lines.forEach((line, index) => {
-    const y = startY + index * lineHeight;
+    const offsetY = startY + index * lineHeight;
+
+    if (preset === "sticker") {
+      // Thick white outer cutout border behind fill & optional drop shadow
+      ctx.save();
+      ctx.shadowBlur = Math.max(shadowBlur, 12 * scale);
+      ctx.shadowColor = shadowColor || "rgba(0,0,0,0.45)";
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 4 * scale;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = Math.max(layer.strokeWidth, 10) * scale * 2;
+      ctx.strokeText(line, 0, offsetY);
+      ctx.restore();
+      ctx.fillStyle = layer.fill;
+      ctx.fillText(line, 0, offsetY);
+      return;
+    }
+
+    if (preset === "3d") {
+      const steps = 6;
+      const stepOffset = 2.2 * scale;
+      ctx.save();
+      ctx.shadowBlur = 0;
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = shadowColor || "#27272a";
+      for (let s = steps; s >= 1; s--) {
+        ctx.fillText(line, s * stepOffset, offsetY + s * stepOffset);
+      }
+      ctx.restore();
+    } else if (preset === "retro") {
+      ctx.save();
+      ctx.shadowBlur = 0;
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = shadowColor || "#f97316";
+      const d = 5 * scale;
+      ctx.fillText(line, d, offsetY + d);
+      ctx.restore();
+    } else if (preset === "neon") {
+      const glowColor = shadowColor || "#22d3ee";
+      ctx.save();
+      ctx.shadowColor = glowColor;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.fillStyle = glowColor;
+      ctx.shadowBlur = Math.max(shadowBlur, 28 * scale);
+      ctx.fillText(line, 0, offsetY);
+      ctx.shadowBlur = Math.max(shadowBlur * 0.5, 12 * scale);
+      ctx.fillText(line, 0, offsetY);
+      ctx.restore();
+    }
+
+    applyShadow();
     if (layer.strokeWidth > 0) {
       ctx.strokeStyle = layer.stroke;
-      ctx.lineWidth = layer.strokeWidth * (width / 1080) * 2;
-      ctx.strokeText(line, x, y);
+      ctx.lineWidth = layer.strokeWidth * scale * 2;
+      ctx.strokeText(line, 0, offsetY);
+    }
+    if (preset === "neon") {
+      ctx.shadowBlur = 0;
+      ctx.shadowColor = "transparent";
     }
     ctx.fillStyle = layer.fill;
-    ctx.fillText(line, x, y);
+    ctx.fillText(line, 0, offsetY);
   });
+
+  ctx.restore();
 }
 
 export async function renderMemeToCanvas(

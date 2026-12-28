@@ -38,6 +38,7 @@ export function MemeCanvas({
     let bestId: string | null = selectedLayerId;
     let bestDist = Infinity;
     for (const layer of doc.layers) {
+      if (layer.hidden || layer.locked) continue;
       const dist = Math.hypot(layer.x - pt.x, layer.y - pt.y);
       if (dist < bestDist) {
         bestDist = dist;
@@ -45,6 +46,8 @@ export function MemeCanvas({
       }
     }
     if (bestId && bestDist < 0.28) {
+      const target = doc.layers.find((l) => l.id === bestId);
+      if (!target || target.hidden || target.locked) return;
       onSelectLayer(bestId);
       setDraggingId(bestId);
       e.currentTarget.setPointerCapture(e.pointerId);

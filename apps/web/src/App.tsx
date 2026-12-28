@@ -3,6 +3,7 @@ import {
   ASPECT_PRESETS,
   FONT_OPTIONS,
   ALL_TEMPLATES as STARTER_TEMPLATES,
+  TEXT_EFFECT_PRESETS,
   buildInstagramDryRunPackage,
   checkCaptionSafety,
   svgToDataUri,
@@ -19,10 +20,14 @@ import {
   Check,
   Copy,
   Download,
+  Eye,
+  EyeOff,
   FileJson,
   Grid,
   Images,
+  Keyboard,
   LayoutGrid,
+  Lock,
   LogIn,
   MessageSquareText,
   Plus,
@@ -35,6 +40,7 @@ import {
   Trash2,
   TriangleAlert,
   Undo2,
+  Unlock,
   Upload,
   Wand2,
 } from "lucide-react";
@@ -42,6 +48,11 @@ import { useEditorStore } from "./store/editor";
 import { MemeCanvas } from "./components/MemeCanvas";
 import { AuthModal, type AuthUser } from "./components/AuthModal";
 import { GalleryTab } from "./components/GalleryTab";
+import { ShortcutModal } from "./components/ShortcutModal";
+import { CommandPalette } from "./components/CommandPalette";
+import { ThemeToggle } from "./components/ThemeToggle";
+import { TemplateMarquee } from "./components/TemplateMarquee";
+import { SpotlightCard } from "./components/SpotlightCard";
 import { Button } from "./components/ui/button";
 import { exportCanvasToBlob } from "./lib/canvas-renderer";
 import { cn } from "./lib/utils";
@@ -76,6 +87,8 @@ export default function App() {
   const [exportFormat, setExportFormat] = useState<ExportFormat>("png");
   const [showSafeArea, setShowSafeArea] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [savedUrl, setSavedUrl] = useState<string | null>(null);
   const [jsonImportText, setJsonImportText] = useState("");
@@ -177,6 +190,20 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setShowCommandPalette((v) => !v);
+        return;
+      }
+      if (
+        e.key === "?" &&
+        document.activeElement?.tagName !== "TEXTAREA" &&
+        document.activeElement?.tagName !== "INPUT"
+      ) {
+        e.preventDefault();
+        setShowShortcuts((v) => !v);
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         if (
           document.activeElement?.tagName === "TEXTAREA" ||
@@ -417,6 +444,26 @@ export default function App() {
               ))}
             </nav>
 
+            <ThemeToggle />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowShortcuts(true)}
+              title="Keyboard shortcuts (?)"
+              className="hidden sm:inline-flex"
+            >
+              <Keyboard className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowCommandPalette(true)}
+              title="Command palette (Ctrl+K)"
+              className="hidden md:inline-flex"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span className="font-mono text-[10px] opacity-70">⌘K</span>
+            </Button>
             <Button
               variant="secondary"
               size="sm"
@@ -864,6 +911,95 @@ export default function App() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        title={selectedLayer.hidden ? "Show layer" : "Hide layer"}
+                        onClick={() => updateLayer(selectedLayer.id, { hidden: !selectedLayer.hidden }, true)}
+                      >
+                        {selectedLayer.hidden ? <EyeOff className="h-3.5 w-3.5 text-amber-400" /> : <Eye className="h-3.5 w-3.5" />}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        title={selectedLayer.locked ? "Unlock layer" : "Lock layer"}
+                        onClick={() => updateLayer(selectedLayer.id, { locked: !selectedLayer.locked }, true)}
+                      >
+                        {selectedLayer.locked ? <Lock className="h-3.5 w-3.5 text-amber-400" /> : <Unlock className="h-3.5 w-3.5" />}
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Opacity, Rotation, Shadow & Text Effect Presets (PRJ-4529, PRJ-4539, PRJ-4547) */}
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-800/70">
+                    <div>
+                      <label className="text-[10px] text-zinc-400 block mb-1">
+                        Opacity ({Math.round((selectedLayer.opacity ?? 1) * 100)}%)
+                      </label>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={selectedLayer.opacity ?? 1}
+                        onChange={(e) => updateLayer(selectedLayer.id, { opacity: parseFloat(e.target.value) })}
+                        className="w-full accent-indigo-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-zinc-400 block mb-1">
+                        Rotate ({Math.round(selectedLayer.rotation ?? 0)}°)
+                      </label>
+                      <input
+                        type="range"
+                        min={-45}
+                        max={45}
+                        step={1}
+                        value={selectedLayer.rotation ?? 0}
+                        onChange={(e) => updateLayer(selectedLayer.id, { rotation: parseFloat(e.target.value) })}
+                        className="w-full accent-indigo-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-zinc-400 block mb-1">
+                        Glow ({Math.round(selectedLayer.shadowBlur ?? 0)}px)
+                      </label>
+                      <input
+                        type="range"
+                        min={0}
+                        max={30}
+                        step={1}
+                        value={selectedLayer.shadowBlur ?? 0}
+                        onChange={(e) => updateLayer(selectedLayer.id, { shadowBlur: parseFloat(e.target.value) })}
+                        className="w-full accent-indigo-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">
+                      Text Effect Preset
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {TEXT_EFFECT_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          onClick={() => updateLayer(selectedLayer.id, preset.patch, true)}
+                          className={cn(
+                            "px-2 py-1 rounded-lg text-[10px] font-medium border cursor-pointer transition-colors",
+                            (selectedLayer.effectPreset ?? "none") === preset.id
+                              ? "bg-indigo-500/20 border-indigo-400/60 text-indigo-100"
+                              : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200"
+                          )}
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-0.5 pt-1">
+                    <div className="flex items-center gap-0.5">
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         title="Send layer backward"
                         onClick={() => moveLayer(selectedLayer.id, "down")}
                       >
@@ -953,6 +1089,13 @@ export default function App() {
                 />
               </div>
             </div>
+            <TemplateMarquee
+              templates={STARTER_TEMPLATES}
+              onSelect={(id) => {
+                selectTemplate(id);
+                setActiveTab("editor");
+              }}
+            />
             <div className="flex flex-wrap gap-1.5">
               {["all", "classic", "comparison", "escalation", "choice", "statement"].map((cat) => (
                 <button
@@ -1015,7 +1158,7 @@ export default function App() {
               return (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {filtered.map((tpl) => (
-                    <div
+                    <SpotlightCard
                       key={tpl.id}
                       className="rounded-2xl overflow-hidden bg-zinc-900/70 border border-zinc-800 flex flex-col"
                     >
@@ -1048,7 +1191,7 @@ export default function App() {
                           Use Template
                         </Button>
                       </div>
-                    </div>
+                    </SpotlightCard>
                   ))}
                 </div>
               );
@@ -1308,6 +1451,38 @@ export default function App() {
         onClose={() => setShowAuthModal(false)}
         onAuthChange={setAuthUser}
         onNotify={flash}
+      />
+      <ShortcutModal
+        open={showShortcuts}
+        onClose={() => setShowShortcuts(false)}
+      />
+      <CommandPalette
+        open={showCommandPalette}
+        onClose={() => setShowCommandPalette(false)}
+        templates={STARTER_TEMPLATES}
+        onSelectTemplate={(id) => {
+          selectTemplate(id);
+          setActiveTab("editor");
+        }}
+        actions={[
+          {
+            id: "surprise",
+            label: "Surprise Template",
+            hint: "Random",
+            onRun: () => {
+              const pick = STARTER_TEMPLATES[Math.floor(Math.random() * STARTER_TEMPLATES.length)];
+              selectTemplate(pick.id);
+              setActiveTab("editor");
+              flash(`Surprise template: ${pick.name}`);
+            },
+          },
+          { id: "export", label: "Export PNG", hint: "Download", onRun: () => void handleDownload() },
+          { id: "ig-pack", label: "Export IG Pack (3 sizes)", hint: "1:1, 4:5, 9:16", onRun: () => void handleDownloadIgPack() },
+          { id: "tab-gallery", label: "Open Gallery", hint: "Browse", onRun: () => setActiveTab("gallery") },
+          { id: "tab-lore", label: "Open Lore Mode", hint: "Captions", onRun: () => setActiveTab("captions") },
+          { id: "tab-agent", label: "Open Agent / MCP", hint: "JSON", onRun: () => setActiveTab("agent") },
+          { id: "shortcuts", label: "Keyboard Shortcuts", hint: "?", onRun: () => setShowShortcuts(true) },
+        ]}
       />
     </div>
   );

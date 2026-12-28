@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Copy, ExternalLink, RefreshCw, Sparkles, Wand2 } from "lucide-react";
 import { Button } from "./ui/button";
+import { Skeleton } from "./ui/skeleton";
 
 interface GalleryMemeItem {
   id: string;
@@ -86,7 +87,18 @@ export function GalleryTab({ onRemix, onNotify }: GalleryTabProps) {
       )}
 
       {loading ? (
-        <div className="py-16 text-center text-sm text-zinc-400">Loading saved memes from D1...</div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-label="Loading saved memes">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="rounded-2xl overflow-hidden bg-zinc-900/70 border border-zinc-800">
+              <Skeleton className="aspect-square w-full rounded-none" />
+              <div className="p-3.5 space-y-2.5">
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-8 w-full rounded-lg" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : items.length === 0 ? (
         <div className="py-16 rounded-2xl bg-zinc-900/40 border border-dashed border-zinc-800 text-center space-y-2">
           <Sparkles className="h-6 w-6 text-indigo-400 mx-auto" />

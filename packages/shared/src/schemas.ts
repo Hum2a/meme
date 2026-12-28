@@ -30,6 +30,87 @@ export const ASPECT_PRESETS = [
   { id: "16:9", label: "16:9 Wide", width: 1280, height: 720, hint: "X / Discord / YT" },
 ] as const;
 
+export const TextEffectPresetSchema = z.enum([
+  "none",
+  "outline",
+  "neon",
+  "retro",
+  "3d",
+  "sticker",
+]);
+export type TextEffectPreset = z.infer<typeof TextEffectPresetSchema>;
+
+export const TEXT_EFFECT_PRESETS = [
+  {
+    id: "none",
+    label: "None",
+    patch: {
+      effectPreset: "none" as const,
+      shadowBlur: 0,
+      shadowColor: "rgba(0,0,0,0.7)",
+    },
+  },
+  {
+    id: "outline",
+    label: "Classic Outline",
+    patch: {
+      effectPreset: "outline" as const,
+      stroke: "#000000",
+      strokeWidth: 6,
+      shadowBlur: 0,
+      shadowColor: "rgba(0,0,0,0.7)",
+    },
+  },
+  {
+    id: "neon",
+    label: "Neon Glow",
+    patch: {
+      effectPreset: "neon" as const,
+      fill: "#FFFFFF",
+      stroke: "#22d3ee",
+      strokeWidth: 2,
+      shadowBlur: 24,
+      shadowColor: "#22d3ee",
+    },
+  },
+  {
+    id: "retro",
+    label: "Retro Offset",
+    patch: {
+      effectPreset: "retro" as const,
+      fill: "#fef08a",
+      stroke: "#7c2d12",
+      strokeWidth: 3,
+      shadowBlur: 0,
+      shadowColor: "#f97316",
+    },
+  },
+  {
+    id: "3d",
+    label: "3D Stack",
+    patch: {
+      effectPreset: "3d" as const,
+      fill: "#FFFFFF",
+      stroke: "#18181b",
+      strokeWidth: 2,
+      shadowBlur: 0,
+      shadowColor: "#27272a",
+    },
+  },
+  {
+    id: "sticker",
+    label: "Sticker Cutout",
+    patch: {
+      effectPreset: "sticker" as const,
+      fill: "#18181b",
+      stroke: "#FFFFFF",
+      strokeWidth: 10,
+      shadowBlur: 12,
+      shadowColor: "rgba(0,0,0,0.45)",
+    },
+  },
+] as const;
+
 export const TextLayerSchema = z.object({
   id: z.string().min(1),
   text: z.string().max(400),
@@ -47,8 +128,32 @@ export const TextLayerSchema = z.object({
   strokeWidth: z.number().min(0).max(16).default(6),
   uppercase: z.boolean().default(true),
   align: TextAlignSchema.default("center"),
+  opacity: z.number().min(0).max(1).default(1),
+  hidden: z.boolean().default(false),
+  locked: z.boolean().default(false),
+  rotation: z.number().min(-180).max(180).default(0),
+  shadowBlur: z.number().min(0).max(40).default(0),
+  shadowColor: z.string().default("rgba(0,0,0,0.7)"),
+  effectPreset: TextEffectPresetSchema.default("none"),
 });
-export type TextLayer = z.infer<typeof TextLayerSchema>;
+export type TextLayer = Omit<
+  z.infer<typeof TextLayerSchema>,
+  | "opacity"
+  | "hidden"
+  | "locked"
+  | "rotation"
+  | "shadowBlur"
+  | "shadowColor"
+  | "effectPreset"
+> & {
+  opacity?: number;
+  hidden?: boolean;
+  locked?: boolean;
+  rotation?: number;
+  shadowBlur?: number;
+  shadowColor?: string;
+  effectPreset?: TextEffectPreset;
+};
 
 export const TemplateSchema = z.object({
   id: z.string().min(1),
@@ -70,7 +175,9 @@ export const TemplateSchema = z.object({
   artworkSvg: z.string(),
   defaultLayers: z.array(TextLayerSchema),
 });
-export type Template = z.infer<typeof TemplateSchema>;
+export type Template = Omit<z.infer<typeof TemplateSchema>, "defaultLayers"> & {
+  defaultLayers: TextLayer[];
+};
 
 export const MemeDocumentSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
@@ -87,7 +194,9 @@ export const MemeDocumentSchema = z.object({
   captionText: z.string().max(2200).optional(),
   createdBy: z.enum(["human", "agent"]).default("human"),
 });
-export type MemeDocument = z.infer<typeof MemeDocumentSchema>;
+export type MemeDocument = Omit<z.infer<typeof MemeDocumentSchema>, "layers"> & {
+  layers: TextLayer[];
+};
 
 export const CaptionCheckRequestSchema = z.object({
   caption: z.string().max(2200),

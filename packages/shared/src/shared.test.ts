@@ -4,6 +4,8 @@ import {
   MemeDocumentSchema,
   SCHEMA_VERSION,
   STARTER_TEMPLATES,
+  TEXT_EFFECT_PRESETS,
+  TextLayerSchema,
   buildAlgorithmLoreCaption,
   buildInstagramDryRunPackage,
   checkCaptionSafety,
@@ -69,5 +71,25 @@ describe("@meme/shared", () => {
 
     const badAccount = buildInstagramDryRunPackage(doc, "@some.other.account", "Valid alt text here.");
     expect(badAccount.ok).toBe(false);
+  });
+
+  it("supports layer opacity, rotation, hidden, lock, shadow and effect presets", () => {
+    expect(TEXT_EFFECT_PRESETS.length).toBeGreaterThanOrEqual(6);
+    for (const preset of TEXT_EFFECT_PRESETS) {
+      const layer = TextLayerSchema.parse({
+        id: "fx",
+        text: "TEST",
+        x: 0.5,
+        y: 0.5,
+        opacity: 0.85,
+        rotation: -10,
+        hidden: false,
+        locked: true,
+        ...preset.patch,
+      });
+      expect(layer.effectPreset).toBe(preset.id);
+      expect(layer.opacity).toBe(0.85);
+      expect(layer.locked).toBe(true);
+    }
   });
 });
