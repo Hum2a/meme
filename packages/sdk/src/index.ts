@@ -145,9 +145,11 @@ export interface MemeDetailResponse {
 
 export interface CaptionCheckResponse {
   ok: boolean;
-  violations?: string[];
+  flaggedTerms?: string[];
+  issues?: string[];
   warnings?: string[];
-  length?: number;
+  characterCount?: number;
+  maxCharacters?: number;
   [key: string]: unknown;
 }
 
@@ -161,8 +163,8 @@ export interface AiCostEstimateResponse {
   kind: AiGenerationKind;
   count: number;
   unitCostUsd: number;
-  estimatedTotalUsd: number;
-  spendCapUsd: number;
+  estimatedCostUsd: number;
+  defaultCapUsd: number;
   requiresApproval: boolean;
   [key: string]: unknown;
 }
