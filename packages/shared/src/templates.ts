@@ -43,7 +43,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.12,
         maxWidth: 0.9,
         fontSize: 0.08,
-        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fontFamily: "Anton, 'Arial Black', sans-serif",
         fill: "#FFFFFF",
         stroke: "#000000",
         strokeWidth: 7,
@@ -57,7 +57,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.88,
         maxWidth: 0.9,
         fontSize: 0.08,
-        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fontFamily: "Anton, 'Arial Black', sans-serif",
         fill: "#FFFFFF",
         stroke: "#000000",
         strokeWidth: 7,
@@ -102,7 +102,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.25,
         maxWidth: 0.5,
         fontSize: 0.055,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#0f172a",
         stroke: "#000000",
         strokeWidth: 0,
@@ -116,7 +116,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.75,
         maxWidth: 0.5,
         fontSize: 0.055,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#0f172a",
         stroke: "#000000",
         strokeWidth: 0,
@@ -172,7 +172,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.23,
         maxWidth: 0.34,
         fontSize: 0.044,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#f8fafc",
         stroke: "#000000",
         strokeWidth: 4,
@@ -186,7 +186,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.23,
         maxWidth: 0.34,
         fontSize: 0.044,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#f8fafc",
         stroke: "#000000",
         strokeWidth: 4,
@@ -200,7 +200,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.83,
         maxWidth: 0.72,
         fontSize: 0.06,
-        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fontFamily: "Anton, 'Arial Black', sans-serif",
         fill: "#fef3c7",
         stroke: "#000000",
         strokeWidth: 5,
@@ -254,7 +254,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.125,
         maxWidth: 0.56,
         fontSize: 0.04,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#0f172a",
         stroke: "#000000",
         strokeWidth: 0,
@@ -268,7 +268,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.375,
         maxWidth: 0.56,
         fontSize: 0.04,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#0f172a",
         stroke: "#000000",
         strokeWidth: 0,
@@ -282,7 +282,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.625,
         maxWidth: 0.56,
         fontSize: 0.036,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#0f172a",
         stroke: "#000000",
         strokeWidth: 0,
@@ -296,7 +296,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.875,
         maxWidth: 0.56,
         fontSize: 0.038,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#0f172a",
         stroke: "#000000",
         strokeWidth: 0,
@@ -340,7 +340,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.49,
         maxWidth: 0.74,
         fontSize: 0.056,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#0f172a",
         stroke: "#000000",
         strokeWidth: 0,
@@ -379,7 +379,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.5,
         maxWidth: 0.42,
         fontSize: 0.052,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#f0fdfa",
         stroke: "#000000",
         strokeWidth: 0,
@@ -393,7 +393,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.5,
         maxWidth: 0.42,
         fontSize: 0.052,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#fff1f2",
         stroke: "#000000",
         strokeWidth: 0,
@@ -437,7 +437,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.795,
         maxWidth: 0.82,
         fontSize: 0.048,
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: "Anton, system-ui, sans-serif",
         fill: "#0f172a",
         stroke: "#000000",
         strokeWidth: 0,
@@ -451,7 +451,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.34,
         maxWidth: 0.8,
         fontSize: 0.068,
-        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fontFamily: "Anton, 'Arial Black', sans-serif",
         fill: "#f8fafc",
         stroke: "#000000",
         strokeWidth: 6,
@@ -487,7 +487,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.1,
         maxWidth: 0.5,
         fontSize: 0.06,
-        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fontFamily: "Anton, 'Arial Black', sans-serif",
         fill: "#ffffff",
         stroke: "#000000",
         strokeWidth: 4,
@@ -501,7 +501,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.88,
         maxWidth: 0.35,
         fontSize: 0.06,
-        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fontFamily: "Anton, 'Arial Black', sans-serif",
         fill: "#ffffff",
         stroke: "#000000",
         strokeWidth: 4,
@@ -515,7 +515,7 @@ export const STARTER_TEMPLATES: Template[] = [
         y: 0.88,
         maxWidth: 0.35,
         fontSize: 0.06,
-        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fontFamily: "Anton, 'Arial Black', sans-serif",
         fill: "#ffffff",
         stroke: "#000000",
         strokeWidth: 4,
@@ -547,10 +547,10 @@ export const STARTER_TEMPLATES: Template[] = [
   <text x="600" y="624" font-family="ui-monospace, monospace" font-weight="800" font-size="34" fill="#d8b4fe">04 (?)</text>
 </svg>`,
     defaultLayers: [
-      { id: "s1", text: "Write a clean MVP plan", x: 0.255, y: 0.28, maxWidth: 0.4, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "s2", text: "Ship to production in one night", x: 0.745, y: 0.28, maxWidth: 0.4, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "s3", text: "Wake up to 1,220 more tickets", x: 0.255, y: 0.76, maxWidth: 0.4, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "s4", text: "Wake up to 1,220 more tickets", x: 0.745, y: 0.76, maxWidth: 0.4, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f3e8ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "s1", text: "Write a clean MVP plan", x: 0.255, y: 0.28, maxWidth: 0.4, fontSize: 0.044, fontFamily: "Anton, system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "s2", text: "Ship to production in one night", x: 0.745, y: 0.28, maxWidth: 0.4, fontSize: 0.044, fontFamily: "Anton, system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "s3", text: "Wake up to 1,220 more tickets", x: 0.255, y: 0.76, maxWidth: 0.4, fontSize: 0.044, fontFamily: "Anton, system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "s4", text: "Wake up to 1,220 more tickets", x: 0.745, y: 0.76, maxWidth: 0.4, fontSize: 0.044, fontFamily: "Anton, system-ui, sans-serif", fill: "#f3e8ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
     ],
   },
   {
@@ -580,8 +580,8 @@ export const STARTER_TEMPLATES: Template[] = [
   <path d="M740 1080 Q800 720 860 920 Q920 790 980 1080 Z" fill="#fb923c" fill-opacity="0.5"/>
 </svg>`,
     defaultLayers: [
-      { id: "top", text: "ME WATCHING 47 ALERTS FIRE AT 3 AM", x: 0.5, y: 0.16, maxWidth: 0.88, fontSize: 0.056, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#fef3c7", stroke: "#451a03", strokeWidth: 6, uppercase: true, align: "center" },
-      { id: "bottom", text: "THIS IS FINE.", x: 0.5, y: 0.88, maxWidth: 0.88, fontSize: 0.075, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#ffffff", stroke: "#000000", strokeWidth: 7, uppercase: true, align: "center" },
+      { id: "top", text: "ME WATCHING 47 ALERTS FIRE AT 3 AM", x: 0.5, y: 0.16, maxWidth: 0.88, fontSize: 0.056, fontFamily: "Anton, 'Arial Black', sans-serif", fill: "#fef3c7", stroke: "#451a03", strokeWidth: 6, uppercase: true, align: "center" },
+      { id: "bottom", text: "THIS IS FINE.", x: 0.5, y: 0.88, maxWidth: 0.88, fontSize: 0.075, fontFamily: "Anton, 'Arial Black', sans-serif", fill: "#ffffff", stroke: "#000000", strokeWidth: 7, uppercase: true, align: "center" },
     ],
   },
   {
@@ -629,9 +629,9 @@ export const STARTER_TEMPLATES: Template[] = [
   <text x="540" y="130" text-anchor="middle" font-family="ui-monospace, monospace" font-size="26" fill="#94a3b8" letter-spacing="4">ATTENTION SPLIT</text>
 </svg>`,
     defaultLayers: [
-      { id: "shiny", text: "NEW SIDE PROJECT", x: 0.22, y: 0.5, maxWidth: 0.28, fontSize: 0.038, fontFamily: "'Inter', system-ui, sans-serif", fill: "#fce7f3", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
-      { id: "me", text: "ME", x: 0.52, y: 0.45, maxWidth: 0.22, fontSize: 0.048, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#e0e7ff", stroke: "#000000", strokeWidth: 4, uppercase: true, align: "center" },
-      { id: "duty", text: "EXISTING TODO LIST", x: 0.79, y: 0.52, maxWidth: 0.24, fontSize: 0.034, fontFamily: "'Inter', system-ui, sans-serif", fill: "#e2e8f0", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "shiny", text: "NEW SIDE PROJECT", x: 0.22, y: 0.5, maxWidth: 0.28, fontSize: 0.038, fontFamily: "Anton, system-ui, sans-serif", fill: "#fce7f3", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "me", text: "ME", x: 0.52, y: 0.45, maxWidth: 0.22, fontSize: 0.048, fontFamily: "Anton, 'Arial Black', sans-serif", fill: "#e0e7ff", stroke: "#000000", strokeWidth: 4, uppercase: true, align: "center" },
+      { id: "duty", text: "EXISTING TODO LIST", x: 0.79, y: 0.52, maxWidth: 0.24, fontSize: 0.034, fontFamily: "Anton, system-ui, sans-serif", fill: "#e2e8f0", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
     ],
   },
   {
@@ -658,9 +658,9 @@ export const STARTER_TEMPLATES: Template[] = [
   <text x="850" y="880" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="24" fill="#475569">0.1%</text>
 </svg>`,
     defaultLayers: [
-      { id: "left", text: "Just ship it", x: 0.21, y: 0.62, maxWidth: 0.28, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "mid", text: "NOOO you need 14 microservices and a k8s cluster", x: 0.5, y: 0.14, maxWidth: 0.62, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#312e81", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "right", text: "Just ship it", x: 0.79, y: 0.62, maxWidth: 0.28, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "left", text: "Just ship it", x: 0.21, y: 0.62, maxWidth: 0.28, fontSize: 0.036, fontFamily: "Anton, system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "mid", text: "NOOO you need 14 microservices and a k8s cluster", x: 0.5, y: 0.14, maxWidth: 0.62, fontSize: 0.036, fontFamily: "Anton, system-ui, sans-serif", fill: "#312e81", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "right", text: "Just ship it", x: 0.79, y: 0.62, maxWidth: 0.28, fontSize: 0.036, fontFamily: "Anton, system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
     ],
   },
   {
@@ -682,11 +682,11 @@ export const STARTER_TEMPLATES: Template[] = [
   <rect x="560" y="616" width="456" height="390" rx="22" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3"/>
 </svg>`,
     defaultLayers: [
-      { id: "title", text: "The Late-Night Builder Starter Pack", x: 0.5, y: 0.1, maxWidth: 0.88, fontSize: 0.048, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "p1", text: "47 open browser tabs", x: 0.27, y: 0.36, maxWidth: 0.36, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "p2", text: "Cold coffee mug #3", x: 0.73, y: 0.36, maxWidth: 0.36, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "p3", text: "'Just one more tweak'", x: 0.27, y: 0.75, maxWidth: 0.36, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "p4", text: "Deploy green at 2:11 AM", x: 0.73, y: 0.75, maxWidth: 0.36, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "title", text: "The Late-Night Builder Starter Pack", x: 0.5, y: 0.1, maxWidth: 0.88, fontSize: 0.048, fontFamily: "Anton, system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p1", text: "47 open browser tabs", x: 0.27, y: 0.36, maxWidth: 0.36, fontSize: 0.036, fontFamily: "Anton, system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p2", text: "Cold coffee mug #3", x: 0.73, y: 0.36, maxWidth: 0.36, fontSize: 0.036, fontFamily: "Anton, system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p3", text: "'Just one more tweak'", x: 0.27, y: 0.75, maxWidth: 0.36, fontSize: 0.036, fontFamily: "Anton, system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p4", text: "Deploy green at 2:11 AM", x: 0.73, y: 0.75, maxWidth: 0.36, fontSize: 0.036, fontFamily: "Anton, system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
     ],
   },
   {
@@ -709,10 +709,10 @@ export const STARTER_TEMPLATES: Template[] = [
   <text x="540" y="96" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="24" fill="#94a3b8" letter-spacing="4">STRATEGY MEETING</text>
 </svg>`,
     defaultLayers: [
-      { id: "prompt", text: "How do we get more users on the meme site?", x: 0.5, y: 0.19, maxWidth: 0.84, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f8fafc", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "a1", text: "Mandatory 9-step onboarding", x: 0.18, y: 0.65, maxWidth: 0.24, fontSize: 0.032, fontFamily: "'Inter', system-ui, sans-serif", fill: "#cbd5e1", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "a2", text: "Add a giant watermark", x: 0.5, y: 0.65, maxWidth: 0.24, fontSize: 0.032, fontFamily: "'Inter', system-ui, sans-serif", fill: "#cbd5e1", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "a3", text: "Make it free & actually fast", x: 0.82, y: 0.65, maxWidth: 0.24, fontSize: 0.032, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f3e8ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "prompt", text: "How do we get more users on the meme site?", x: 0.5, y: 0.19, maxWidth: 0.84, fontSize: 0.044, fontFamily: "Anton, system-ui, sans-serif", fill: "#f8fafc", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "a1", text: "Mandatory 9-step onboarding", x: 0.18, y: 0.65, maxWidth: 0.24, fontSize: 0.032, fontFamily: "Anton, system-ui, sans-serif", fill: "#cbd5e1", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "a2", text: "Add a giant watermark", x: 0.5, y: 0.65, maxWidth: 0.24, fontSize: 0.032, fontFamily: "Anton, system-ui, sans-serif", fill: "#cbd5e1", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "a3", text: "Make it free & actually fast", x: 0.82, y: 0.65, maxWidth: 0.24, fontSize: 0.032, fontFamily: "Anton, system-ui, sans-serif", fill: "#f3e8ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
     ],
   },
   {
@@ -734,8 +734,8 @@ export const STARTER_TEMPLATES: Template[] = [
   <ellipse cx="540" cy="540" rx="430" ry="120" fill="none" stroke="#818cf8" stroke-opacity="0.35" stroke-width="4" transform="rotate(-18 540 540)"/>
 </svg>`,
     defaultLayers: [
-      { id: "top", text: "WAIT, IT'S ALL ONE CLOUDFLARE WORKER?", x: 0.5, y: 0.14, maxWidth: 0.88, fontSize: 0.048, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#f8fafc", stroke: "#000000", strokeWidth: 6, uppercase: true, align: "center" },
-      { id: "bottom", text: "ALWAYS HAS BEEN.", x: 0.5, y: 0.88, maxWidth: 0.88, fontSize: 0.06, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#bae6fd", stroke: "#000000", strokeWidth: 6, uppercase: true, align: "center" },
+      { id: "top", text: "WAIT, IT'S ALL ONE CLOUDFLARE WORKER?", x: 0.5, y: 0.14, maxWidth: 0.88, fontSize: 0.048, fontFamily: "Anton, 'Arial Black', sans-serif", fill: "#f8fafc", stroke: "#000000", strokeWidth: 6, uppercase: true, align: "center" },
+      { id: "bottom", text: "ALWAYS HAS BEEN.", x: 0.5, y: 0.88, maxWidth: 0.88, fontSize: 0.06, fontFamily: "Anton, 'Arial Black', sans-serif", fill: "#bae6fd", stroke: "#000000", strokeWidth: 6, uppercase: true, align: "center" },
     ],
   },
   {
@@ -763,10 +763,10 @@ export const STARTER_TEMPLATES: Template[] = [
   <line x1="0" y1="970" x2="1080" y2="970" stroke="#818cf8" fill-opacity="0.5" stroke-width="3" stroke-dasharray="14 10"/>
 </svg>`,
     defaultLayers: [
-      { id: "t1", text: "Public README", x: 0.5, y: 0.14, maxWidth: 0.78, fontSize: 0.04, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "t2", text: "Hidden keyboard shortcuts", x: 0.5, y: 0.34, maxWidth: 0.78, fontSize: 0.04, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f0f9ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "t3", text: "2 AM architecture rewrites", x: 0.5, y: 0.59, maxWidth: 0.78, fontSize: 0.04, fontFamily: "'Inter', system-ui, sans-serif", fill: "#dbeafe", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "t4", text: "The 1,220-ticket master epic", x: 0.5, y: 0.85, maxWidth: 0.78, fontSize: 0.04, fontFamily: "'Inter', system-ui, sans-serif", fill: "#e0e7ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "t1", text: "Public README", x: 0.5, y: 0.14, maxWidth: 0.78, fontSize: 0.04, fontFamily: "Anton, system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "t2", text: "Hidden keyboard shortcuts", x: 0.5, y: 0.34, maxWidth: 0.78, fontSize: 0.04, fontFamily: "Anton, system-ui, sans-serif", fill: "#f0f9ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "t3", text: "2 AM architecture rewrites", x: 0.5, y: 0.59, maxWidth: 0.78, fontSize: 0.04, fontFamily: "Anton, system-ui, sans-serif", fill: "#dbeafe", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "t4", text: "The 1,220-ticket master epic", x: 0.5, y: 0.85, maxWidth: 0.78, fontSize: 0.04, fontFamily: "Anton, system-ui, sans-serif", fill: "#e0e7ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
     ],
   },
   {
@@ -793,10 +793,10 @@ export const STARTER_TEMPLATES: Template[] = [
 </svg>`,
     defaultLayers: [
       { id: "title", text: "OFFICIAL TIER LIST", x: 0.5, y: 0.065, maxWidth: 0.86, fontSize: 0.044, fontFamily: "ui-monospace, monospace", fill: "#e4e4e7", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
-      { id: "s", text: "Zero-watermark PNG exports", x: 0.58, y: 0.215, maxWidth: 0.68, fontSize: 0.042, fontFamily: "'Inter', system-ui, sans-serif", fill: "#fecaca", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "a", text: "Single Cloudflare Worker", x: 0.58, y: 0.425, maxWidth: 0.68, fontSize: 0.042, fontFamily: "'Inter', system-ui, sans-serif", fill: "#fed7aa", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "b", text: "Dark-mode toggles", x: 0.58, y: 0.635, maxWidth: 0.68, fontSize: 0.042, fontFamily: "'Inter', system-ui, sans-serif", fill: "#fef08a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "c", text: "Mandatory login walls", x: 0.58, y: 0.84, maxWidth: 0.68, fontSize: 0.042, fontFamily: "'Inter', system-ui, sans-serif", fill: "#bbf7d0", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "s", text: "Zero-watermark PNG exports", x: 0.58, y: 0.215, maxWidth: 0.68, fontSize: 0.042, fontFamily: "Anton, system-ui, sans-serif", fill: "#fecaca", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "a", text: "Single Cloudflare Worker", x: 0.58, y: 0.425, maxWidth: 0.68, fontSize: 0.042, fontFamily: "Anton, system-ui, sans-serif", fill: "#fed7aa", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "b", text: "Dark-mode toggles", x: 0.58, y: 0.635, maxWidth: 0.68, fontSize: 0.042, fontFamily: "Anton, system-ui, sans-serif", fill: "#fef08a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "c", text: "Mandatory login walls", x: 0.58, y: 0.84, maxWidth: 0.68, fontSize: 0.042, fontFamily: "Anton, system-ui, sans-serif", fill: "#bbf7d0", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
     ],
   },
   {
@@ -817,8 +817,8 @@ export const STARTER_TEMPLATES: Template[] = [
   <text x="540" y="960" text-anchor="middle" font-family="ui-monospace, monospace" font-size="24" fill="#71717a" letter-spacing="3">GROUP CHAT ARCHIVE</text>
 </svg>`,
     defaultLayers: [
-      { id: "m1", text: "Did you actually finish the feature?", x: 0.38, y: 0.275, maxWidth: 0.56, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "left" },
-      { id: "m2", text: "It is deployed, green, and I am scared to touch it", x: 0.61, y: 0.625, maxWidth: 0.56, fontSize: 0.042, fontFamily: "'Inter', system-ui, sans-serif", fill: "#ffffff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "right" },
+      { id: "m1", text: "Did you actually finish the feature?", x: 0.38, y: 0.275, maxWidth: 0.56, fontSize: 0.044, fontFamily: "Anton, system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "left" },
+      { id: "m2", text: "It is deployed, green, and I am scared to touch it", x: 0.61, y: 0.625, maxWidth: 0.56, fontSize: 0.042, fontFamily: "Anton, system-ui, sans-serif", fill: "#ffffff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "right" },
     ],
   },
   {
@@ -838,9 +838,9 @@ export const STARTER_TEMPLATES: Template[] = [
   <circle cx="700" cy="540" r="290" fill="#ec4899" fill-opacity="0.32" stroke="#f472b6" stroke-width="5"/>
 </svg>`,
     defaultLayers: [
-      { id: "left", text: "HUMANS", x: 0.24, y: 0.5, maxWidth: 0.25, fontSize: 0.042, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#e0e7ff", stroke: "#000000", strokeWidth: 4, uppercase: true, align: "center" },
-      { id: "center", text: "MEMES", x: 0.5, y: 0.5, maxWidth: 0.2, fontSize: 0.046, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#ffffff", stroke: "#000000", strokeWidth: 5, uppercase: true, align: "center" },
-      { id: "right", text: "AI AGENTS", x: 0.76, y: 0.5, maxWidth: 0.25, fontSize: 0.042, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#fce7f3", stroke: "#000000", strokeWidth: 4, uppercase: true, align: "center" },
+      { id: "left", text: "HUMANS", x: 0.24, y: 0.5, maxWidth: 0.25, fontSize: 0.042, fontFamily: "Anton, 'Arial Black', sans-serif", fill: "#e0e7ff", stroke: "#000000", strokeWidth: 4, uppercase: true, align: "center" },
+      { id: "center", text: "MEMES", x: 0.5, y: 0.5, maxWidth: 0.2, fontSize: 0.046, fontFamily: "Anton, 'Arial Black', sans-serif", fill: "#ffffff", stroke: "#000000", strokeWidth: 5, uppercase: true, align: "center" },
+      { id: "right", text: "AI AGENTS", x: 0.76, y: 0.5, maxWidth: 0.25, fontSize: 0.042, fontFamily: "Anton, 'Arial Black', sans-serif", fill: "#fce7f3", stroke: "#000000", strokeWidth: 4, uppercase: true, align: "center" },
     ],
   },
   {
@@ -862,8 +862,8 @@ export const STARTER_TEMPLATES: Template[] = [
   <line x1="445" y1="620" x2="635" y2="620" stroke="#0f172a" stroke-width="14" stroke-linecap="round"/>
 </svg>`,
     defaultLayers: [
-      { id: "setup", text: "WHEN THEY SAY 'JUST ONE QUICK CALL'", x: 0.5, y: 0.14, maxWidth: 0.86, fontSize: 0.048, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
-      { id: "caption", text: "IT HAS BEEN 58 MINUTES.", x: 0.5, y: 0.88, maxWidth: 0.86, fontSize: 0.052, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "setup", text: "WHEN THEY SAY 'JUST ONE QUICK CALL'", x: 0.5, y: 0.14, maxWidth: 0.86, fontSize: 0.048, fontFamily: "Anton, system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "caption", text: "IT HAS BEEN 58 MINUTES.", x: 0.5, y: 0.88, maxWidth: 0.86, fontSize: 0.052, fontFamily: "Anton, system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
     ],
   },
   {
@@ -885,10 +885,10 @@ export const STARTER_TEMPLATES: Template[] = [
   <rect x="562" y="562" width="474" height="474" fill="#fef3c7" stroke="#0f172a" stroke-width="12"/>
 </svg>`,
     defaultLayers: [
-      { id: "p1", text: "Panel 1: Simple idea", x: 0.26, y: 0.26, maxWidth: 0.36, fontSize: 0.038, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "p2", text: "Panel 2: Add one more button", x: 0.74, y: 0.26, maxWidth: 0.36, fontSize: 0.038, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "p3", text: "Panel 3: Check the roadmap", x: 0.26, y: 0.74, maxWidth: 0.36, fontSize: 0.038, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
-      { id: "p4", text: "Panel 4: Ship it anyway", x: 0.74, y: 0.74, maxWidth: 0.36, fontSize: 0.038, fontFamily: "'Inter', system-ui, sans-serif", fill: "#78350f", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p1", text: "Panel 1: Simple idea", x: 0.26, y: 0.26, maxWidth: 0.36, fontSize: 0.038, fontFamily: "Anton, system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p2", text: "Panel 2: Add one more button", x: 0.74, y: 0.26, maxWidth: 0.36, fontSize: 0.038, fontFamily: "Anton, system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p3", text: "Panel 3: Check the roadmap", x: 0.26, y: 0.74, maxWidth: 0.36, fontSize: 0.038, fontFamily: "Anton, system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p4", text: "Panel 4: Ship it anyway", x: 0.74, y: 0.74, maxWidth: 0.36, fontSize: 0.038, fontFamily: "Anton, system-ui, sans-serif", fill: "#78350f", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
     ],
   },
 ];

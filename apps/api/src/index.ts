@@ -28,6 +28,8 @@ import {
   buildPostCaption,
   collectImageLayers,
   resolveHeadline,
+  buildGenericTemplateSvg,
+  POST_FORMAT_IDS,
   type CreatePostRequest,
 } from "@meme/shared";
 import { renderSvgToPng, resolveImageLayers } from "./lib/server-render";
@@ -190,7 +192,7 @@ const MCP_TOOLS = [
   },
   {
     name: "create_meme",
-    description: "Validate and persist a MemeDocument to D1 so humans and IG posting agents can fetch it by slug.",
+    description: "Validate, SERVER-RENDER (Anton, autofit) and persist a MemeDocument; imageCdnUrl is a real PNG for every template. Optional backgroundImageUrl/subjectImageUrl/insetImageUrl/imageLayers for real photo slots. For pretty portrait formats prefer create_post format=approve-reject|two-buttons|breaking-news|classic-macro|hot-take-banner|side-by-side.",
     inputSchema: {
       type: "object",
       required: ["schemaVersion", "templateId", "width", "height", "layers"],
@@ -198,11 +200,11 @@ const MCP_TOOLS = [
   },
   {
     name: "create_post",
-    description: "ONE CALL: headline or BiasLens brief + image layers (background/subject/inset URLs or data URLs) -> server-rendered exact PNG (viral-news 1080x1350 or youtube-thumbnail 1280x720) persisted to CDN + caption + alt text. Wrap headline words in *asterisks* for lime accent. No client rendering needed.",
+    description: "ONE CALL: headline or BiasLens brief + image layers -> server-rendered exact PNG persisted to CDN + caption + alt. Formats: viral-news, approve-reject (rejectText/approveText), two-buttons (leftText/rightText), breaking-news, classic-macro (topText/bottomText), hot-take-banner, side-by-side (leftText/rightText) all 1080x1350; youtube-thumbnail 1280x720. *asterisks* = lime accent. Anton autofit, no overlap, no client rendering.",
     inputSchema: {
       type: "object",
       properties: {
-        format: { type: "string", enum: ["viral-news", "youtube-thumbnail"] },
+        format: { type: "string", enum: ["viral-news","youtube-thumbnail","approve-reject","two-buttons","breaking-news","classic-macro","hot-take-banner","side-by-side"] }, headline2: {type:"string"}, subheadline:{type:"string"}, topText:{type:"string"}, bottomText:{type:"string"}, leftText:{type:"string"}, rightText:{type:"string"}, rejectText:{type:"string"}, approveText:{type:"string"},
         headline: { type: "string", maxLength: 180 },
         brief: { type: "object", description: "BiasLens MemeBrief: headline/title, summary, source, imageUrl, suggestedHook" },
         tag: { type: "string" }, footer: { type: "string" }, accentColor: { type: "string" },
@@ -856,12 +858,14 @@ app.post("/api/v1/memes", async (c) => {
     )
     .run();
 
+  const render = await storeRenderedMeme(c.env, slug, parsed.data);
   const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
   return c.json(
     {
       ok: true,
       id,
       slug,
+      ...render,
       url: `${origin}/m/${slug}`,
       apiUrl: `${origin}/api/v1/memes/${slug}`,
       imageUploadUrl: `${origin}/api/v1/memes/${slug}/image`,
@@ -972,6 +976,33 @@ app.delete("/api/v1/memes/:slug", async (c) => {
   return c.json({ ok: true, deleted: existing.slug });
 });
 
+
+
+// Server-render any MemeDocument (all templates) -> PNG in R2 so CDN URL never 404s.
+async function renderMemeDocumentPng(doc:any):Promise<{png:Uint8Array;warnings:string[]}>{
+  const tpl=getTemplateById(doc.templateId) ?? {width:doc.width,height:doc.height,artworkSvg:`<svg viewBox="0 0 ${doc.width} ${doc.height}"><rect width="${doc.width}" height="${doc.height}" fill="#0f172a"/></svg>`};
+  const layers:any[]=[...(doc.imageLayers??[])];
+  if(doc.backgroundImageUrl) layers.unshift({url:doc.backgroundImageUrl,role:"background",fit:"cover",opacity:1});
+  if(doc.subjectImageUrl) layers.push({url:doc.subjectImageUrl,role:"subject",fit:"contain",opacity:1});
+  if(doc.insetImageUrl) layers.push({url:doc.insetImageUrl,role:"inset",fit:"cover",opacity:1});
+  const {resolved,warnings}=await resolveImageLayers(layers);
+  const bgIdx=layers.findIndex((l:any)=>l.role==="background");
+  const bg=doc.customBackgroundDataUrl ?? (bgIdx>=0?resolved.get(bgIdx):undefined);
+  // pretty formats: route through create_post renderer using layer texts
+  if((POST_FORMAT_IDS as readonly string[]).includes(doc.templateId) && doc.templateId!=="viral-news" && doc.templateId!=="youtube-thumbnail"){
+    const byId=(id:string)=>doc.layers?.find((l:any)=>l.id===id)?.text;
+    const req=CreatePostRequestSchema.parse({format:doc.templateId,headline:byId("headline")??doc.layers?.[0]?.text??"MEME",topText:byId("top"),bottomText:byId("bottom"),rejectText:byId("reject-text"),approveText:byId("approve-text"),leftText:byId("left-btn")??byId("left"),rightText:byId("right-btn")??byId("right"),subheadline:byId("bottom-label")??byId("top-tag"),imageLayers:layers,persist:false});
+    const svg=buildPostSvg(req,resolved);
+    return {png:await renderSvgToPng(svg,1080),warnings};
+  }
+  const svg=buildGenericTemplateSvg({width:doc.width,height:doc.height,artworkSvg:tpl.artworkSvg},doc.layers??[],bg);
+  return {png:await renderSvgToPng(svg,doc.width),warnings};
+}
+async function storeRenderedMeme(env:any,slug:string,doc:any){
+  if(!env?.MEDIA) return {rendered:false,warnings:["media_binding_missing"]};
+  try{const {png,warnings}=await renderMemeDocumentPng(doc);await env.MEDIA.put(`memes/${slug}.png`,png,{httpMetadata:{contentType:"image/png"}});return {rendered:true,pngBytes:png.byteLength,warnings};}
+  catch(e){return {rendered:false,warnings:[e instanceof Error?e.message:String(e)]};}
+}
 
 // --- One-call post pipeline (server render) ---
 async function buildPost(req: CreatePostRequest) {
@@ -1236,6 +1267,7 @@ app.post("/api/v1/mcp", async (c) => {
         )
         .bind(id, slug, parsed.data.templateId, JSON.stringify(cleanDoc), cleanDoc.captionMode, cleanDoc.captionText ?? null, now, now)
         .run();
+      const render = await storeRenderedMeme(c.env, slug, parsed.data);
       return reply({
         content: [
           {
@@ -1244,6 +1276,7 @@ app.post("/api/v1/mcp", async (c) => {
               ok: true,
               id,
               slug,
+              ...render,
               imageCdnUrl: `${origin}/cdn/memes/${slug}.png`,
               igDryRun: buildInstagramDryRunPackage(cleanDoc, "@unsolicited.lore.drops", cleanDoc.altText ?? ""),
             }),
