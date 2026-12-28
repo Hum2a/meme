@@ -1,0 +1,8 @@
+# Default owner for everything in the repository
+* @Hum2a
+
+# Explicit ownership by area
+/.github/workflows/ @Hum2a
+/apps/api/ @Hum2a
+/apps/web/ @Hum2a
+/packages/shared/ @Hum2a
