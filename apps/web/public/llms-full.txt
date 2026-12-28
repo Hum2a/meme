@@ -1,0 +1,126 @@
+# meme.humza.website — Extended Guide for AI Agents (llms-full.txt)
+
+> Create, remix, validate, and publish original memes with full human/agent parity on a single Cloudflare Worker.
+> Anonymous creation and watermark-free export are free with zero login. Default AI spend cap is **$0**.
+
+## Discovery & Core URLs
+
+- Base URL: `https://meme.humza.website`
+- Short Guide: `https://meme.humza.website/llms.txt`
+- Extended Guide: `https://meme.humza.website/llms-full.txt`
+- Plugin Manifest: `https://meme.humza.website/.well-known/ai-plugin.json`
+- OpenAPI 3.1 Spec: `https://meme.humza.website/api/v1/openapi.json`
+- MCP Endpoint (JSON-RPC 2.0, protocol `2025-03-26`): `https://meme.humza.website/api/v1/mcp`
+- MCP Tool Listing (REST): `https://meme.humza.website/api/v1/mcp/tools`
+- R2-backed Image CDN: `https://meme.humza.website/cdn/memes/{slug}.png`
+- Shareable Meme Page (OG tags): `https://meme.humza.website/m/{slug}`
+
+## Hard Policies & Guardrails
+
+1. **Human / Agent Parity:** Humans in the web editor and AI agents on REST / MCP share the exact same versioned `MemeDocument` v1 schema (`packages/shared`).
+2. **Original / CC0 / Licensed / BYO Assets Only:** No ripped franchise art or copyrighted audio.
+3. **`$0` Default AI Spend Cap:** Deterministic captioning (`generate_caption`, `/api/v1/captions/generate-lore`) costs `$0`. Paid AI generation calls (`POST /api/v1/ai/generate`) are blocked with HTTP `402 approval_required` unless an explicit cost estimate is reviewed and `approvalConfirmed: true` is passed (and provider keys remain disabled by default, returning `503 provider_not_configured`).
+4. **`@unsolicited.lore.drops` No-Personal-Names Guardrail:** Automated captions and alt text must contain **no personal names**, owner handles, or identifying references. Default mode is `long-lore-drop` (180–2200 chars, max 10 curated hashtags matched to the template pillar). Check every caption via `check_caption_safety` or `POST /api/v1/captions/check`.
+5. **Authentication & Scopes:** Read-only endpoints and read-only MCP tools work anonymously. Authenticated human sessions use HttpOnly D1 cookies; agent callers use `Authorization: Bearer meme_<token>` API keys scoped per capability (`templates:read`, `memes:read`, `memes:write`, `growth:read`, `queue:read`, `queue:write`, or `*`).
+
+## REST API Endpoints
+
+### Health, Discovery & Stats
+- `GET /api/v1/health` — Service health and active bindings (`d1`, `r2`, `assets`). Exempt from rate limiting.
+- `GET /api/v1/ready` — Readiness probe checking D1 connectivity (`200` or `503`). Exempt from rate limiting.
+- `GET /api/v1/stats` — Live counts (`templates`, `mcpTools`, `savedMemes`, `users`, `defaultAiSpendCapUsd`).
+- `GET /api/v1/openapi.json` — OpenAPI 3.1 specification.
+- `GET /api/v1/flags` — Public feature flag states.
+- `POST /api/v1/telemetry` — Ingest client telemetry events (`202 Accepted`).
+
+### Templates
+- `GET /api/v1/templates?category=&q=` — List and filter original/CC0 starter templates.
+- `GET /api/v1/templates/:id` — Fetch a single template by ID (`404 template_not_found` if missing).
+
+### Memes (D1 Persistence + R2 Image CDN)
+- `POST /api/v1/memes/validate` — Validate a `MemeDocument` v1 payload without persisting.
+- `POST /api/v1/memes` — Validate and persist a `MemeDocument` v1 to D1 (`201 Created` with `slug`, `url`, `imageUploadUrl`, `imageCdnUrl`).
+- `GET /api/v1/memes?limit=20` — List recent saved memes (max `limit=50`).
+- `GET /api/v1/memes/:slug` — Fetch saved meme JSON, CDN URL (when uploaded), and `@unsolicited.lore.drops` Instagram dry-run package.
+- `PUT /api/v1/memes/:slug/image` — Upload rendered image (`image/png`, `image/jpeg`, `image/webp`; max 8 MB) to R2 CDN.
+- `DELETE /api/v1/memes/:slug` — Delete an owned meme from D1 and R2 (requires auth; `403 forbidden` if not owner/admin).
+
+### Captions, AI Cost Gate & Instagram Dry-Run
+- `POST /api/v1/captions/check` — Validate caption length and `@unsolicited.lore.drops` no-personal-names safety rules.
+- `POST /api/v1/captions/generate-lore` — Generate a deterministic `$0` long-description lore-drop caption.
+- `POST /api/v1/ai/estimate` — Estimate cost for `deterministic-caption`, `ai-caption`, `ai-image-draft`, or `ai-image-hd` against the `$0` cap.
+- `POST /api/v1/ai/generate` — Paid generation gate; returns `402 approval_required` when spend > `$0` without `approvalConfirmed: true`.
+- `POST /api/v1/ig/dry-run` — Build a validated Instagram dry-run package (document + safety check + alt text + optional schedule ISO timestamp).
+
+### Authentication & Agent API Keys
+- `GET /api/v1/auth/config` — Public auth capability discovery (`anonymousCreation: true`, `anonymousExport: true`).
+- `POST /api/v1/auth/register` — Register email/password account (blocks disposable emails; velocity-limited).
+- `POST /api/v1/auth/login` — Sign in and receive an HttpOnly session cookie.
+- `POST /api/v1/auth/logout` — Revoke session and clear cookie.
+- `GET /api/v1/auth/me` — Inspect current authenticated principal.
+- `GET /api/v1/auth/api-keys` — List scoped agent API keys for current user (hashed at rest).
+- `POST /api/v1/auth/api-keys` — Mint a new `meme_*` API key (raw value shown once).
+- `DELETE /api/v1/auth/api-keys/:id` — Revoke an agent API key.
+
+## MCP Server (`POST /api/v1/mcp`)
+
+Protocol version: `2025-03-26` (JSON-RPC 2.0).
+Supported methods:
+- `initialize` — Returns `protocolVersion`, `serverInfo`, and `capabilities` (`tools`, `resources`, `prompts`).
+- `tools/list` — Lists all **17** tools below.
+- `tools/call` — Executes a tool by `params.name` with `params.arguments`.
+- `resources/list` — Lists all **5** growth resources below.
+- `resources/read` — Reads a resource by `params.uri` (`application/json`).
+- `prompts/list` — Lists all **3** reusable prompts below.
+
+### All 17 MCP Tools
+
+| # | Tool Name | Required API Key Scope | Description |
+|---|-----------|------------------------|-------------|
+| 1 | `list_templates` | `templates:read` | List original/CC0 meme templates with normalized text-layer slots. Optional `category`, `q`. |
+| 2 | `create_meme` | `memes:write` | Validate and persist a `MemeDocument` v1 to D1 so humans and IG posting agents can fetch it by slug. |
+| 3 | `get_meme` | `memes:read` | Fetch a saved meme by `slug` including `MemeDocument` JSON, CDN URL, and `@unsolicited.lore.drops` dry-run checklist. |
+| 4 | `list_memes` | `memes:read` | List recent saved memes (`limit`, max 50) for posting agents. |
+| 5 | `validate_meme_document` | `memes:read` | Validate a versioned `MemeDocument` JSON payload (human/agent parity). |
+| 6 | `generate_caption` | `memes:read` | Generate a deterministic `$0` caption (supports `tone`, `mode`, `series`, `variants`) with no-personal-names safety check. |
+| 7 | `check_caption_safety` | `growth:read` | Validate `caption` against length limits and the `@unsolicited.lore.drops` no-personal-names policy. |
+| 8 | `estimate_ai_cost` | `growth:read` | Estimate cost before any paid AI call (`kind`: `deterministic-caption`, `ai-caption`, `ai-image-draft`, `ai-image-hd`). |
+| 9 | `rank_templates_by_ig_performance` | `growth:read` | Rank templates by decaying Instagram engagement score with `minSamples` protection. |
+| 10 | `suggest_next_posts` | `growth:read` | Suggest balanced next post ideas avoiding recently used templates and balancing pillars. |
+| 11 | `schedule_meme` | `queue:write` | Add a meme (`slug`, `caption`, `scheduledAt`, optional `account`) to the posting queue after passing caption safety. |
+| 12 | `list_queue` | `queue:read` | List scheduled/paused items in the posting queue (optional `status`, `account`). |
+| 13 | `reschedule_post` | `queue:write` | Reschedule an existing queued meme post (`id`, future ISO-8601 `scheduledAt`). |
+| 14 | `pause_queue` | `queue:write` | Pause or resume the posting queue (`paused`, requires explicit `confirm: true`). |
+| 15 | `analyze_best_times` | `growth:read` | Analyze posting `history` by UTC weekday and hour slot. |
+| 16 | `detect_viral_outliers` | `growth:read` | Detect viral outlier `posts` above a median engagement `multiplier` with post-mortem prompts. |
+| 17 | `analytics_query` | `growth:read` | Aggregate read-only Instagram post analytics `records` grouped by `post`, `format`, `mode`, or `weekday`. |
+
+Note: When called with a `Bearer meme_*` API key, mutating tools (`:write` scopes) require the exact matching scope or `*`, otherwise MCP returns `isError: true` with `{"error":"scope_denied","requiredScope":"...","reason":"missing_scope"}`.
+
+### MCP Resources (`resources/list` & `resources/read`)
+
+| URI | Name | Description |
+|-----|------|-------------|
+| `meme://growth/voice-guide` | Lore Voice Guide | Voice, tone (`deadpan`, `chaotic`, `philosophical`, `archival`), anonymity, and algorithm-mode defaults for `@unsolicited.lore.drops`. |
+| `meme://growth/hashtag-sets` | Hashtag Sets by Pillar | Curated hashtag pools grouped by template category (max 10 per post). |
+| `meme://growth/templates` | Meme Template Catalog | Available original, CC0, and licensed meme templates with categories and layer metadata. |
+| `meme://growth/performance-ranking` | Template Performance Ranking | Decaying weighted Instagram engagement scores with minimum-sample guards. |
+| `meme://growth/post-plan` | Suggested Next Posts | Upcoming post ideas balancing categories and avoiding recent template repeats. |
+
+### MCP Prompts (`prompts/list`)
+
+| Name | Arguments | Description |
+|------|-----------|-------------|
+| `generate_caption` | `templateId`* , `templateName`*, `lines`*, `mode`, `tone`, `series`, `variants` | Generate deterministic `$0` caption variants with tone, mode, series, and safety checks. |
+| `suggest_next_posts` | `count`, `recentTemplateIds` | Recommend the next meme templates to post, balancing pillars and avoiding recent repeats. |
+| `rank_templates_by_ig_performance` | `minSamples`, `decayHalfLifeDays` | Rank templates by decaying weighted Instagram engagement with minimum-sample protection. |
+
+`*` = required argument.
+
+## Rate Limits (Per Minute, Free-Tier Defaults)
+
+| Principal | `auth` | `render` | `write` | `read` |
+|-----------|--------|----------|---------|--------|
+| `anon` (by IP) | 10 | 20 | 30 | 120 |
+| `session` (cookie) | 20 | 40 | 60 | 240 |
+| `api_key` (`Bearer meme_*`) | 30 | 80 | 120 | 600 |

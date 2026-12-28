@@ -1,0 +1,17 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "Meme Studio",
+  "name_for_model": "meme_studio",
+  "description_for_human": "Create, remix, validate, and export original memes with zero login, zero watermark, and full human/agent parity.",
+  "description_for_model": "Create, validate, persist, caption, and schedule original/CC0 memes on https://meme.humza.website with full human/agent parity. Free anonymous creation and watermark-free export are supported without authentication. Enforces a $0 default AI spend cap (paid generation returns 402 approval_required until explicitly approved) and the @unsolicited.lore.drops no-personal-names caption safety policy. Also exposes a JSON-RPC 2.0 MCP server (17 tools, 5 resources, 3 prompts) at https://meme.humza.website/api/v1/mcp.",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://meme.humza.website/api/v1/openapi.json"
+  },
+  "logo_url": "https://meme.humza.website/favicon.svg",
+  "contact_email": "support@meme.humza.website",
+  "legal_info_url": "https://meme.humza.website/llms-full.txt"
+}
