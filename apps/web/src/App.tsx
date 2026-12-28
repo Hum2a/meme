@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ASPECT_PRESETS,
   FONT_OPTIONS,
-  STARTER_TEMPLATES,
+  ALL_TEMPLATES as STARTER_TEMPLATES,
   buildInstagramDryRunPackage,
   checkCaptionSafety,
   svgToDataUri,

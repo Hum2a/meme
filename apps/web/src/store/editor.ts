@@ -2,7 +2,7 @@ import { create } from "zustand";
 import {
   MemeDocumentSchema,
   SCHEMA_VERSION,
-  STARTER_TEMPLATES,
+  ALL_TEMPLATES as STARTER_TEMPLATES,
   buildAlgorithmLoreCaption,
   type MemeDocument,
   type TextLayer,

@@ -7,8 +7,8 @@ import {
   CaptionCheckRequestSchema,
   DEFAULT_AI_SPEND_CAP_USD,
   IgDryRunRequestSchema,
+  ALL_TEMPLATES,
   MemeDocumentSchema,
-  STARTER_TEMPLATES,
   buildAlgorithmLoreCaption,
   buildInstagramDryRunPackage,
   checkCaptionSafety,
@@ -207,7 +207,7 @@ app.get("/api/v1/stats", async (c) => {
     usersCount = Number(u?.n ?? 0);
   }
   return c.json({
-    templates: STARTER_TEMPLATES.length,
+    templates: ALL_TEMPLATES.length,
     mcpTools: MCP_TOOLS.length,
     savedMemes,
     users: usersCount,
@@ -264,7 +264,7 @@ app.get("/llms.txt", (c) => {
       "",
       `- MCP Endpoint (JSON-RPC 2.0): ${origin}/api/v1/mcp`,
       `- OpenAPI 3.1 Spec: ${origin}/api/v1/openapi.json`,
-      `- Templates API (${STARTER_TEMPLATES.length} original SVG templates): ${origin}/api/v1/templates`,
+      `- Templates API (${ALL_TEMPLATES.length} original SVG templates): ${origin}/api/v1/templates`,
       `- Live Stats: ${origin}/api/v1/stats`,
       `- Default AI Spend Cap: $0 (explicit approval required for paid generation)`,
       `- Instagram account policy: @unsolicited.lore.drops captions must contain no personal names`,
@@ -511,8 +511,8 @@ app.delete("/api/v1/auth/api-keys/:id", async (c) => {
 app.get("/api/v1/templates", (c) => {
   const category = c.req.query("category");
   const items = category
-    ? STARTER_TEMPLATES.filter((t) => t.category === category)
-    : STARTER_TEMPLATES;
+    ? ALL_TEMPLATES.filter((t) => t.category === category)
+    : ALL_TEMPLATES;
   return c.json({ templates: items, total: items.length });
 });
 
@@ -793,7 +793,7 @@ app.post("/api/v1/mcp", async (c) => {
 
     if (toolName === "list_templates") {
       const cat = typeof args.category === "string" ? args.category : undefined;
-      const items = cat ? STARTER_TEMPLATES.filter((t) => t.category === cat) : STARTER_TEMPLATES;
+      const items = cat ? ALL_TEMPLATES.filter((t) => t.category === cat) : ALL_TEMPLATES;
       return reply({ content: [{ type: "text", text: JSON.stringify({ templates: items, total: items.length }) }] });
     }
 

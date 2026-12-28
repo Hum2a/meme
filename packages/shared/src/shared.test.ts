@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ALL_TEMPLATES,
   MemeDocumentSchema,
   SCHEMA_VERSION,
   STARTER_TEMPLATES,
@@ -10,9 +11,12 @@ import {
 } from "./index";
 
 describe("@meme/shared", () => {
-  it("ships only original/CC0/licensed starter templates with valid schemas", () => {
-    expect(STARTER_TEMPLATES.length).toBeGreaterThanOrEqual(4);
-    for (const tpl of STARTER_TEMPLATES) {
+  it("ships only original/CC0/licensed templates (34 total) with valid unique schemas", () => {
+    expect(ALL_TEMPLATES.length).toBe(34);
+    const ids = new Set<string>();
+    for (const tpl of ALL_TEMPLATES) {
+      expect(ids.has(tpl.id)).toBe(false);
+      ids.add(tpl.id);
       expect(["original", "cc0", "licensed"]).toContain(tpl.license);
       expect(tpl.defaultLayers.length).toBeGreaterThan(0);
       const doc = MemeDocumentSchema.parse({

@@ -1,4 +1,5 @@
 import type { Template } from "./schemas";
+import { PACK_2_TEMPLATES } from "./templates-pack-2";
 
 /**
  * Original parametric SVG meme templates created specifically for meme.humza.website.
@@ -888,8 +889,10 @@ export const STARTER_TEMPLATES: Template[] = [
   },
 ];
 
+export const ALL_TEMPLATES: Template[] = [...STARTER_TEMPLATES, ...PACK_2_TEMPLATES];
+
 export function getTemplateById(id: string): Template | undefined {
-  return STARTER_TEMPLATES.find((t) => t.id === id || t.slug === id);
+  return ALL_TEMPLATES.find((t) => t.id === id || t.slug === id);
 }
 
 export function svgToDataUri(svg: string): string {
