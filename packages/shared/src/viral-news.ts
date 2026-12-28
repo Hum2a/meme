@@ -169,6 +169,11 @@ export function buildPostSvg(req: CreatePostRequest, resolvedImages: Map<number,
         <stop offset="45%" stop-color="#000000" stop-opacity="0.25"/>
         <stop offset="100%" stop-color="#000000" stop-opacity="0.94"/>
       </linearGradient>
+      <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#000000" stop-opacity="0.62"/>
+        <stop offset="70%" stop-color="#000000" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      </linearGradient>
       <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#1e3a5f"/><stop offset="55%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/>
       </linearGradient>
@@ -203,31 +208,32 @@ export function buildPostSvg(req: CreatePostRequest, resolvedImages: Map<number,
 
   // scrim over bottom (viral) / left (thumbnail)
   if (thumb) {
-    parts.push(`<rect x="0" y="0" width="${W * 0.72}" height="${H}" fill="#000000" opacity="0.45"/>`);
+    parts.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="url(#side)"/>`);
     parts.push(`<rect x="0" y="${H * 0.55}" width="${W}" height="${H * 0.45}" fill="url(#scrim)"/>`);
   } else {
     parts.push(`<rect x="0" y="${H * 0.42}" width="${W}" height="${H * 0.58}" fill="url(#scrim)"/>`);
   }
 
+  // headline (computed first so tag sits above the block, never overlapping)
+  const textWidth = thumb ? W * 0.62 : W - 96;
+  const { fontSize, lines } = fitHeadline(headline, textWidth, thumb ? 4 : 5, thumb ? 118 : 104);
+  const lineH = fontSize * 1.04;
+  const headlineTop = thumb ? 150 : H - 118 - lines.length * lineH;
+
   // tag pill
   const tag = (req.tag || "VIRAL").toUpperCase();
   const tagW = 44 + tag.length * 21;
-  const tagY = thumb ? 36 : H * 0.585;
+  const tagY = thumb ? 36 : Math.max(48, headlineTop - 76);
   parts.push(
     `<rect x="48" y="${tagY}" width="${tagW}" height="52" rx="10" fill="#ffffff"/>`,
     `<text x="${48 + tagW / 2}" y="${tagY + 37}" text-anchor="middle" font-family="Anton" font-size="32" letter-spacing="3" fill="#000000">${esc(tag)}</text>`
   );
-
-  // headline
-  const textWidth = thumb ? W * 0.62 : W - 96;
-  const { fontSize, lines } = fitHeadline(headline, textWidth, thumb ? 4 : 5, thumb ? 118 : 104);
-  const lineH = fontSize * 1.04;
   if (thumb) {
     const startY = 150 + fontSize;
     lines.forEach((words, idx) => parts.push(lineSvg(words, 52, startY + idx * lineH, fontSize, req.accentColor, "start")));
   } else {
     const blockH = lines.length * lineH;
-    const startY = H - 118 - blockH + fontSize;
+    const startY = headlineTop + fontSize;
     lines.forEach((words, idx) => parts.push(lineSvg(words, W / 2, startY + idx * lineH, fontSize, req.accentColor, "middle")));
   }
 
