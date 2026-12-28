@@ -33,7 +33,7 @@ describe("@meme/api", () => {
     expect(res.status).toBe(200);
     const json = (await res.json()) as { templates: number; mcpTools: number; defaultAiSpendCapUsd: number };
     expect(json.templates).toBe(44);
-    expect(json.mcpTools).toBe(8);
+    expect(json.mcpTools).toBe(16);
     expect(json.defaultAiSpendCapUsd).toBe(0);
   });
 

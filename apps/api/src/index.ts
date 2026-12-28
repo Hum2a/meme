@@ -6,15 +6,27 @@ import {
   AiGenerationKindSchema,
   CaptionCheckRequestSchema,
   DEFAULT_AI_SPEND_CAP_USD,
+  HASHTAG_SETS,
   IgDryRunRequestSchema,
+  LORE_VOICE_GUIDE,
+  MCP_PROMPTS,
+  MCP_RESOURCES,
   ALL_TEMPLATES,
   MemeDocumentSchema,
   buildAlgorithmLoreCaption,
   buildInstagramDryRunPackage,
   checkCaptionSafety,
   estimateAiCost,
+  generateEnhancedCaption,
   getTemplateById,
+  rankTemplatesByPerformance,
+  suggestNextPosts,
 } from "@meme/shared";
+import {
+  InMemoryPostingQueueStore,
+  analyzeBestTimes,
+  detectViralOutliers,
+} from "./lib/posting-queue";
 import {
   buildSessionCookie,
   clearSessionCookie,
@@ -76,6 +88,8 @@ export const featureFlags = new InMemoryFeatureFlagStore({
     });
   },
 });
+
+export const postingQueue = new InMemoryPostingQueueStore();
 
 const ToggleFlagSchema = z.object({
   enabled: z.boolean(),
@@ -189,6 +203,101 @@ const MCP_TOOLS = [
       properties: {
         kind: { type: "string", enum: ["deterministic-caption", "ai-caption", "ai-image-draft", "ai-image-hd"] },
         count: { type: "number" },
+      },
+    },
+  },
+  {
+    name: "rank_templates_by_ig_performance",
+    description: "Rank meme templates by decaying Instagram engagement score with min-sample protection.",
+    inputSchema: {
+      type: "object",
+      required: ["metrics"],
+      properties: {
+        metrics: { type: "array", items: { type: "object" } },
+        minSamples: { type: "number" },
+      },
+    },
+  },
+  {
+    name: "suggest_next_posts",
+    description: "Suggest balanced next post ideas avoiding recently used templates and balancing pillars.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        recentHistory: { type: "array", items: { type: "object" } },
+        count: { type: "number" },
+      },
+    },
+  },
+  {
+    name: "schedule_meme",
+    description: "Add a meme to the Instagram posting queue after passing the no-personal-names caption guardrail.",
+    inputSchema: {
+      type: "object",
+      required: ["slug", "caption", "scheduledAt"],
+      properties: {
+        slug: { type: "string" },
+        account: { type: "string" },
+        caption: { type: "string" },
+        scheduledAt: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "list_queue",
+    description: "List scheduled/paused items in the posting queue.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        account: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "reschedule_post",
+    description: "Reschedule an existing queued meme post to a future ISO-8601 timestamp.",
+    inputSchema: {
+      type: "object",
+      required: ["id", "scheduledAt"],
+      properties: {
+        id: { type: "string" },
+        scheduledAt: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "pause_queue",
+    description: "Pause or resume the posting queue (requires explicit confirm: true).",
+    inputSchema: {
+      type: "object",
+      required: ["paused", "confirm"],
+      properties: {
+        paused: { type: "boolean" },
+        confirm: { type: "boolean" },
+      },
+    },
+  },
+  {
+    name: "analyze_best_times",
+    description: "Analyze posting history by UTC weekday and hour slot.",
+    inputSchema: {
+      type: "object",
+      required: ["history"],
+      properties: {
+        history: { type: "array", items: { type: "object" } },
+      },
+    },
+  },
+  {
+    name: "detect_viral_outliers",
+    description: "Detect viral outlier posts above a median engagement multiplier with post-mortem prompts.",
+    inputSchema: {
+      type: "object",
+      required: ["posts"],
+      properties: {
+        posts: { type: "array", items: { type: "object" } },
+        multiplier: { type: "number" },
       },
     },
   },
@@ -847,12 +956,32 @@ app.post("/api/v1/mcp", async (c) => {
     return reply({
       protocolVersion: "2025-03-26",
       serverInfo: { name: "meme.humza.website", version: "0.2.0" },
-      capabilities: { tools: {} },
+      capabilities: { tools: {}, resources: {}, prompts: {} },
     });
   }
 
   if (rpc.method === "tools/list") {
     return reply({ tools: MCP_TOOLS });
+  }
+
+  if (rpc.method === "resources/list") {
+    return reply({ resources: MCP_RESOURCES });
+  }
+
+  if (rpc.method === "resources/read") {
+    const uri = String(rpc.params?.uri ?? "");
+    const payload = uri.includes("hashtags")
+      ? HASHTAG_SETS
+      : uri.includes("voice") || uri.includes("lore")
+      ? LORE_VOICE_GUIDE
+      : { guide: LORE_VOICE_GUIDE, hashtags: HASHTAG_SETS };
+    return reply({
+      contents: [{ uri, mimeType: "application/json", text: JSON.stringify(payload) }],
+    });
+  }
+
+  if (rpc.method === "prompts/list") {
+    return reply({ prompts: MCP_PROMPTS });
   }
 
   if (rpc.method === "tools/call") {
@@ -976,9 +1105,98 @@ app.post("/api/v1/mcp", async (c) => {
     if (toolName === "generate_caption") {
       const tpl = typeof args.templateId === "string" ? getTemplateById(args.templateId) : undefined;
       const lines = Array.isArray(args.lines) ? args.lines.map(String) : [];
+      if (args.tone || args.variants || args.series) {
+        const res = generateEnhancedCaption({
+          templateId: typeof args.templateId === "string" ? args.templateId : "custom",
+          templateName: tpl?.name ?? "Meme",
+          lines,
+          mode: args.mode === "short" ? "short" : "long-lore-drop",
+          tone:
+            args.tone === "chaotic" || args.tone === "philosophical" || args.tone === "archival"
+              ? args.tone
+              : "deadpan",
+          series: typeof args.series === "string" ? args.series : undefined,
+          variants: typeof args.variants === "number" ? args.variants : 1,
+          category: tpl?.category,
+        });
+        return reply({ content: [{ type: "text", text: JSON.stringify(res) }] });
+      }
       const caption = buildAlgorithmLoreCaption(lines, tpl?.name ?? "Meme");
       const safety = checkCaptionSafety(caption, "@unsolicited.lore.drops", "long-lore-drop");
       return reply({ content: [{ type: "text", text: JSON.stringify({ caption, costUsd: 0, safety }) }] });
+    }
+
+    if (toolName === "rank_templates_by_ig_performance") {
+      const metrics = Array.isArray(args.metrics) ? args.metrics : [];
+      const minSamples = typeof args.minSamples === "number" ? args.minSamples : undefined;
+      const ranked = rankTemplatesByPerformance(
+        ALL_TEMPLATES,
+        metrics as Parameters<typeof rankTemplatesByPerformance>[1],
+        minSamples ? { minSamples } : undefined
+      );
+      return reply({ content: [{ type: "text", text: JSON.stringify({ ranked }) }] });
+    }
+
+    if (toolName === "suggest_next_posts") {
+      const recentHistory = Array.isArray(args.recentHistory) ? args.recentHistory : [];
+      const count = typeof args.count === "number" ? args.count : 5;
+      const suggestions = suggestNextPosts(
+        ALL_TEMPLATES,
+        recentHistory as Parameters<typeof suggestNextPosts>[1],
+        count
+      );
+      return reply({ content: [{ type: "text", text: JSON.stringify({ suggestions }) }] });
+    }
+
+    if (toolName === "schedule_meme") {
+      const res = postingQueue.queueAdd({
+        slug: String(args.slug ?? ""),
+        account: typeof args.account === "string" ? args.account : "@unsolicited.lore.drops",
+        caption: String(args.caption ?? ""),
+        scheduledAt: String(args.scheduledAt ?? ""),
+        createdBy: "agent",
+      });
+      return reply({
+        isError: !res.ok,
+        content: [{ type: "text", text: JSON.stringify(res) }],
+      });
+    }
+
+    if (toolName === "list_queue") {
+      const res = postingQueue.listQueue({
+        status: typeof args.status === "string" ? args.status : undefined,
+        account: typeof args.account === "string" ? args.account : undefined,
+      });
+      return reply({ content: [{ type: "text", text: JSON.stringify(res) }] });
+    }
+
+    if (toolName === "reschedule_post") {
+      const res = postingQueue.reschedule(String(args.id ?? ""), String(args.scheduledAt ?? ""));
+      return reply({
+        isError: !res.ok,
+        content: [{ type: "text", text: JSON.stringify(res) }],
+      });
+    }
+
+    if (toolName === "pause_queue") {
+      const res = postingQueue.pauseQueue(Boolean(args.paused), Boolean(args.confirm));
+      return reply({
+        isError: !res.ok,
+        content: [{ type: "text", text: JSON.stringify(res) }],
+      });
+    }
+
+    if (toolName === "analyze_best_times") {
+      const history = Array.isArray(args.history) ? args.history : [];
+      const slots = analyzeBestTimes(history as Parameters<typeof analyzeBestTimes>[0]);
+      return reply({ content: [{ type: "text", text: JSON.stringify({ slots }) }] });
+    }
+
+    if (toolName === "detect_viral_outliers") {
+      const posts = Array.isArray(args.posts) ? args.posts : [];
+      const multiplier = typeof args.multiplier === "number" ? args.multiplier : undefined;
+      const res = detectViralOutliers(posts as Parameters<typeof detectViralOutliers>[0], multiplier);
+      return reply({ content: [{ type: "text", text: JSON.stringify(res) }] });
     }
 
     if (toolName === "check_caption_safety") {
