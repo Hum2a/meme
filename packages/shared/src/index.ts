@@ -113,3 +113,4 @@ export * from "./fixtures";
 export * from "./templates-emoji-sequence";
 export * from "./prompt-flow";
 export * from "./caption-writer";
+export * from "./viral-news";

@@ -22,7 +22,15 @@ import {
   getTemplateById,
   rankTemplatesByPerformance,
   suggestNextPosts,
+  CreatePostRequestSchema,
+  POST_FORMATS,
+  buildPostSvg,
+  buildPostCaption,
+  collectImageLayers,
+  resolveHeadline,
+  type CreatePostRequest,
 } from "@meme/shared";
+import { renderSvgToPng, resolveImageLayers } from "./lib/server-render";
 import {
   InMemoryPostingQueueStore,
   analyzeBestTimes,
@@ -187,6 +195,27 @@ const MCP_TOOLS = [
       type: "object",
       required: ["schemaVersion", "templateId", "width", "height", "layers"],
     },
+  },
+  {
+    name: "create_post",
+    description: "ONE CALL: headline or BiasLens brief + image layers (background/subject/inset URLs or data URLs) -> server-rendered exact PNG (viral-news 1080x1350 or youtube-thumbnail 1280x720) persisted to CDN + caption + alt text. Wrap headline words in *asterisks* for lime accent. No client rendering needed.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        format: { type: "string", enum: ["viral-news", "youtube-thumbnail"] },
+        headline: { type: "string", maxLength: 180 },
+        brief: { type: "object", description: "BiasLens MemeBrief: headline/title, summary, source, imageUrl, suggestedHook" },
+        tag: { type: "string" }, footer: { type: "string" }, accentColor: { type: "string" },
+        backgroundImageUrl: { type: "string" }, subjectImageUrl: { type: "string" }, insetImageUrl: { type: "string" },
+        imageLayers: { type: "array", items: { type: "object", required: ["url"], properties: { url: {type:"string"}, role: {type:"string", enum:["background","subject","inset","overlay"]}, x:{type:"number"}, y:{type:"number"}, width:{type:"number"}, height:{type:"number"}, shape:{type:"string",enum:["rect","circle","rounded"]}, fit:{type:"string",enum:["cover","contain"]}, opacity:{type:"number"} } } },
+        caption: { type: "string" }, altText: { type: "string" }, persist: { type: "boolean" },
+      },
+    },
+  },
+  {
+    name: "render_meme",
+    description: "Server-render a create_post payload to PNG without persisting; returns base64 PNG + caption + alt text.",
+    inputSchema: { type: "object", properties: { format: { type: "string" }, headline: { type: "string" }, brief: { type: "object" }, backgroundImageUrl: { type: "string" }, subjectImageUrl: { type: "string" }, insetImageUrl: { type: "string" }, imageLayers: { type: "array" } } },
   },
   {
     name: "get_meme",
@@ -467,7 +496,9 @@ app.get("/api/v1/openapi.json", (c) => {
       "/api/v1/captions/generate-lore": { post: { summary: "Generate deterministic long-description lore-drop caption ($0)" } },
       "/api/v1/ai/estimate": { post: { summary: "Estimate AI cost against $0 default cap" } },
       "/api/v1/ig/dry-run": { post: { summary: "Build validated Instagram dry-run package" } },
-      "/api/v1/mcp": { post: { summary: "JSON-RPC 2.0 MCP server (8 tools)" } },
+      "/api/v1/mcp": { post: { summary: `JSON-RPC 2.0 MCP server (${MCP_TOOLS.length} tools incl. create_post)` } },
+      "/api/v1/posts": { post: { summary: "One-call viral-news/thumbnail post: headline/brief + images -> server-rendered PNG on CDN + caption + alt" } },
+      "/api/v1/posts/render": { post: { summary: "Server-render PNG (binary) without persisting" } },
       "/api/v1/auth/register": { post: { summary: "Register email/password account" } },
       "/api/v1/auth/login": { post: { summary: "Sign in with email/password" } },
       "/api/v1/auth/logout": { post: { summary: "Revoke session" } },
@@ -941,6 +972,73 @@ app.delete("/api/v1/memes/:slug", async (c) => {
   return c.json({ ok: true, deleted: existing.slug });
 });
 
+
+// --- One-call post pipeline (server render) ---
+async function buildPost(req: CreatePostRequest) {
+  const headline = resolveHeadline(req);
+  if (!headline) throw new Error("headline_required: pass headline or brief.headline/suggestedHook");
+  const layers = collectImageLayers(req);
+  const { resolved, warnings } = await resolveImageLayers(layers);
+  const svg = buildPostSvg(req, resolved);
+  const fmt = POST_FORMATS[req.format];
+  const png = await renderSvgToPng(svg, fmt.width);
+  const { caption, altText } = buildPostCaption(req);
+  return { headline, layers, warnings, svg, png, caption, altText, fmt };
+}
+
+async function persistPost(c: { env?: Bindings }, req: CreatePostRequest, built: Awaited<ReturnType<typeof buildPost>>, origin: string) {
+  const db = c.env?.DB; const media = c.env?.MEDIA;
+  if (!req.persist || !db || !media) return null;
+  await ensureStarterTemplatesInDb(db, built.fmt.templateId);
+  const id = `mem_${randomToken(10)}`;
+  const slug = generateSlug(built.fmt.templateId.slice(0, 12));
+  const now = Math.floor(Date.now() / 1000);
+  const doc = {
+    schemaVersion: 1, id, templateId: built.fmt.templateId, width: built.fmt.width, height: built.fmt.height,
+    layers: [{ id: "headline", text: built.headline, x: 0.5, y: 0.78, maxWidth: 0.9, fontSize: 0.07, fontFamily: "Anton, sans-serif", fill: "#FFFFFF", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" }],
+    altText: built.altText, captionMode: "long-lore-drop", captionText: built.caption, createdBy: "agent",
+    post: { format: req.format, tag: req.tag, footer: req.footer, imageLayers: built.layers.map((l) => ({ ...l, url: l.url.startsWith("data:") ? "data:omitted" : l.url })) },
+  };
+  await db.prepare(
+    `INSERT INTO memes (id, slug, template_id, owner_user_id, document_json, caption_mode, caption_text, visibility, created_by, created_at, updated_at)
+     VALUES (?, ?, ?, NULL, ?, 'long-lore-drop', ?, 'unlisted', 'agent', ?, ?)`
+  ).bind(id, slug, built.fmt.templateId, JSON.stringify(doc), built.caption, now, now).run();
+  await media.put(`memes/${slug}.png`, built.png, { httpMetadata: { contentType: "image/png" } });
+  return { id, slug, url: `${origin}/m/${slug}`, imageCdnUrl: `${origin}/cdn/memes/${slug}.png` };
+}
+
+app.post("/api/v1/posts", async (c) => {
+  const raw = await c.req.json().catch(() => null);
+  const parsed = CreatePostRequestSchema.safeParse(raw);
+  if (!parsed.success) return c.json({ ok: false, issues: parsed.error.issues }, 400);
+  try {
+    const built = await buildPost(parsed.data);
+    const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
+    const saved = await persistPost(c, parsed.data, built, origin);
+    const safety = checkCaptionSafety(built.caption, "@unsolicited.lore.drops", "long-lore-drop");
+    return c.json({
+      ok: true, format: parsed.data.format, width: built.fmt.width, height: built.fmt.height,
+      headline: built.headline, caption: built.caption, altText: built.altText, safety,
+      warnings: built.warnings, pngBytes: built.png.byteLength, costUsd: 0,
+      ...(saved ?? { imageCdnUrl: null, note: "not persisted (persist=false or bindings missing); use /api/v1/posts/render for PNG bytes" }),
+    }, 201);
+  } catch (e) {
+    return c.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 400);
+  }
+});
+
+app.post("/api/v1/posts/render", async (c) => {
+  const raw = await c.req.json().catch(() => null);
+  const parsed = CreatePostRequestSchema.safeParse(raw);
+  if (!parsed.success) return c.json({ ok: false, issues: parsed.error.issues }, 400);
+  try {
+    const built = await buildPost(parsed.data);
+    return new Response(built.png as BodyInit, { headers: { "content-type": "image/png", "x-caption-length": String(built.caption.length) } });
+  } catch (e) {
+    return c.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 400);
+  }
+});
+
 // --- Captions & AI Cost Gate ---
 
 app.post("/api/v1/captions/check", async (c) => {
@@ -1152,6 +1250,32 @@ app.post("/api/v1/mcp", async (c) => {
           },
         ],
       });
+    }
+
+    if (toolName === "create_post" || toolName === "render_meme") {
+      const parsed = CreatePostRequestSchema.safeParse(args);
+      if (!parsed.success) return reply({ isError: true, content: [{ type: "text", text: JSON.stringify({ issues: parsed.error.issues }) }] });
+      try {
+        const built = await buildPost(parsed.data);
+        const safety = checkCaptionSafety(built.caption, "@unsolicited.lore.drops", "long-lore-drop");
+        if (toolName === "render_meme") {
+          let bin = ""; const chunk = 0x8000;
+          for (let i = 0; i < built.png.length; i += chunk) bin += String.fromCharCode(...built.png.subarray(i, i + chunk));
+          return reply({ content: [
+            { type: "text", text: JSON.stringify({ ok: true, format: parsed.data.format, width: built.fmt.width, height: built.fmt.height, headline: built.headline, caption: built.caption, altText: built.altText, safety, warnings: built.warnings, pngBytes: built.png.byteLength, costUsd: 0 }) },
+            { type: "image", data: btoa(bin), mimeType: "image/png" },
+          ] });
+        }
+        const saved = await persistPost(c, parsed.data, built, origin);
+        return reply({ content: [{ type: "text", text: JSON.stringify({
+          ok: true, format: parsed.data.format, width: built.fmt.width, height: built.fmt.height,
+          headline: built.headline, caption: built.caption, altText: built.altText, safety,
+          warnings: built.warnings, pngBytes: built.png.byteLength, costUsd: 0,
+          ...(saved ?? { imageCdnUrl: null, note: "not persisted; use render_meme for PNG bytes" }),
+        }) }] });
+      } catch (e) {
+        return reply({ isError: true, content: [{ type: "text", text: JSON.stringify({ error: e instanceof Error ? e.message : String(e) }) }] });
+      }
     }
 
     if (toolName === "get_meme") {

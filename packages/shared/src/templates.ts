@@ -893,7 +893,34 @@ export const STARTER_TEMPLATES: Template[] = [
   },
 ];
 
-export const ALL_TEMPLATES: Template[] = [...STARTER_TEMPLATES, ...PACK_2_TEMPLATES, ...PACK_3_TEMPLATES, ...PACK_4_TEMPLATES, ...TEMPLATES_PACK_5, ...EMOJI_SEQUENCE_TEMPLATES];
+
+export const PIPELINE_TEMPLATES: Template[] = [
+  {
+    id: "viral-news", slug: "viral-news", name: "Viral News (1080x1350)",
+    description: "Photo background + subject cutout + circular inset + scrim + VIRAL tag + huge Anton headline with *accent* words + footer. Server-rendered exact PNG via create_post MCP tool.",
+    category: "statement", width: 1080, height: 1350, license: "original",
+    source: "meme.humza.website original layout", tags: ["viral-news","instagram","photo","headline","server-render"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#0f172a"/><rect y="760" width="1080" height="590" fill="#000" opacity="0.85"/><rect x="48" y="790" width="170" height="52" rx="10" fill="#fff"/><text x="133" y="827" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="32">VIRAL</text><text x="540" y="1020" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="84" fill="#fff">HUGE HEADLINE</text><text x="540" y="1308" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="34" fill="#a3e635">FOLLOW FOR MORE</text></svg>`,
+    defaultLayers: [
+      { id: "headline", text: "HUGE *HEADLINE* HERE", x: 0.5, y: 0.78, maxWidth: 0.9, fontSize: 0.07, fontFamily: "Anton, 'Arial Black', sans-serif", fill: "#FFFFFF", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "tag", text: "VIRAL", x: 0.12, y: 0.605, maxWidth: 0.2, fontSize: 0.024, fontFamily: "Anton, sans-serif", fill: "#000000", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "footer", text: "FOLLOW FOR MORE", x: 0.5, y: 0.965, maxWidth: 0.7, fontSize: 0.025, fontFamily: "Anton, sans-serif", fill: "#a3e635", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+    ],
+  },
+  {
+    id: "youtube-thumbnail", slug: "youtube-thumbnail", name: "YouTube Thumbnail (1280x720)",
+    description: "1280x720 thumbnail: photo background, subject right, 3-4 word Anton headline left with *accent* words, tag pill, safe-area aware. Server-rendered via create_post format=youtube-thumbnail.",
+    category: "statement", width: 1280, height: 720, license: "original",
+    source: "meme.humza.website original layout", tags: ["youtube","thumbnail","1280x720","photo","server-render"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#0f172a"/><text x="52" y="300" font-family="sans-serif" font-weight="900" font-size="110" fill="#fff">BIG TEXT</text><text x="52" y="678" font-family="sans-serif" font-weight="900" font-size="34" fill="#a3e635">WATCH NOW</text></svg>`,
+    defaultLayers: [
+      { id: "headline", text: "BIG *TEXT* HERE", x: 0.32, y: 0.42, maxWidth: 0.6, fontSize: 0.15, fontFamily: "Anton, 'Arial Black', sans-serif", fill: "#FFFFFF", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "left" },
+      { id: "footer", text: "WATCH NOW", x: 0.16, y: 0.94, maxWidth: 0.3, fontSize: 0.047, fontFamily: "Anton, sans-serif", fill: "#a3e635", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "left" },
+    ],
+  },
+];
+
+export const ALL_TEMPLATES: Template[] = [...PIPELINE_TEMPLATES, ...STARTER_TEMPLATES, ...PACK_2_TEMPLATES, ...PACK_3_TEMPLATES, ...PACK_4_TEMPLATES, ...TEMPLATES_PACK_5, ...EMOJI_SEQUENCE_TEMPLATES];
 
 export function getTemplateById(id: string): Template | undefined {
   return ALL_TEMPLATES.find((t) => t.id === id || t.slug === id);

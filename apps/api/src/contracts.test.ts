@@ -90,8 +90,8 @@ describe("API contract tests (PRJ-5205) & smoke flow (PRJ-5195)", () => {
       users: number;
       defaultAiSpendCapUsd: number;
     };
-    expect(stats.templates).toBe(56);
-    expect(stats.mcpTools).toBe(17);
+    expect(stats.templates).toBe(58);
+    expect(stats.mcpTools).toBe(19);
     expect(typeof stats.savedMemes).toBe("number");
     expect(typeof stats.users).toBe("number");
     expect(stats.defaultAiSpendCapUsd).toBe(0);
@@ -113,8 +113,8 @@ describe("API contract tests (PRJ-5205) & smoke flow (PRJ-5195)", () => {
       }>;
       total: number;
     };
-    expect(all.total).toBe(56);
-    expect(all.templates).toHaveLength(56);
+    expect(all.total).toBe(58);
+    expect(all.templates).toHaveLength(58);
     const sample = all.templates[0];
     expect(typeof sample.id).toBe("string");
     expect(typeof sample.slug).toBe("string");
@@ -301,7 +301,7 @@ describe("API contract tests (PRJ-5205) & smoke flow (PRJ-5195)", () => {
     expect(pkg.account).toBe("@unsolicited.lore.drops");
   });
 
-  it("7. serves MCP JSON-RPC 2.0 tools/list (17), resources/list, and prompts/list", async () => {
+  it("7. serves MCP JSON-RPC 2.0 tools/list (19), resources/list, and prompts/list", async () => {
     const toolsRes = await app.request("/api/v1/mcp", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -315,7 +315,7 @@ describe("API contract tests (PRJ-5205) & smoke flow (PRJ-5195)", () => {
     };
     expect(toolsRpc.jsonrpc).toBe("2.0");
     expect(toolsRpc.id).toBe(1);
-    expect(toolsRpc.result.tools).toHaveLength(17);
+    expect(toolsRpc.result.tools).toHaveLength(19);
 
     const restToolsRes = await app.request("/api/v1/mcp/tools");
     expect(restToolsRes.status).toBe(200);
@@ -325,7 +325,7 @@ describe("API contract tests (PRJ-5205) & smoke flow (PRJ-5195)", () => {
       tools: Array<{ name: string }>;
     };
     expect(restTools.server).toBe("meme.humza.website");
-    expect(restTools.tools).toHaveLength(17);
+    expect(restTools.tools).toHaveLength(19);
     expect(restTools.tools.map((t) => t.name)).toEqual(
       toolsRpc.result.tools.map((t) => t.name)
     );

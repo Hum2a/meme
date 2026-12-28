@@ -8,6 +8,8 @@ import {
 const ALL_TOOLS: McpToolName[] = [
   "list_templates",
   "create_meme",
+  "create_post",
+  "render_meme",
   "get_meme",
   "list_memes",
   "validate_meme_document",
@@ -41,8 +43,8 @@ const READ_ONLY_TOOLS: McpToolName[] = [
 ];
 
 describe("MCP_TOOL_ANNOTATIONS", () => {
-  it("defines annotations for all 17 tools with required boolean flags", () => {
-    expect(ALL_TOOLS).toHaveLength(17);
+  it("defines annotations for all 19 tools with required boolean flags", () => {
+    expect(ALL_TOOLS).toHaveLength(19);
     expect(Object.keys(MCP_TOOL_ANNOTATIONS).sort()).toEqual(
       [...ALL_TOOLS].sort()
     );

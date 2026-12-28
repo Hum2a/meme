@@ -15,11 +15,11 @@ describe("@meme/api", () => {
     expect(ready.status).toBe(200);
   });
 
-  it("lists all 56 original starter templates and supports ?q= search", async () => {
+  it("lists all 58 original starter templates and supports ?q= search", async () => {
     const res = await app.request("/api/v1/templates");
     expect(res.status).toBe(200);
     const json = (await res.json()) as { templates: Array<{ id: string }>; total: number };
-    expect(json.total).toBe(56);
+    expect(json.total).toBe(58);
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
 
     const qRes = await app.request("/api/v1/templates?q=iceberg");
@@ -32,8 +32,8 @@ describe("@meme/api", () => {
     const res = await app.request("/api/v1/stats");
     expect(res.status).toBe(200);
     const json = (await res.json()) as { templates: number; mcpTools: number; defaultAiSpendCapUsd: number };
-    expect(json.templates).toBe(56);
-    expect(json.mcpTools).toBe(17);
+    expect(json.templates).toBe(58);
+    expect(json.mcpTools).toBe(19);
     expect(json.defaultAiSpendCapUsd).toBe(0);
   });
 

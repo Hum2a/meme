@@ -37,8 +37,8 @@ describe("GUEST_TIER_LIMITS", () => {
 });
 
 describe("MCP_TOOL_SCOPES and checkMcpToolScope", () => {
-  it("maps all 17 MCP tools to a scope", () => {
-    expect(Object.keys(MCP_TOOL_SCOPES)).toHaveLength(17);
+  it("maps all 19 MCP tools to a scope", () => {
+    expect(Object.keys(MCP_TOOL_SCOPES)).toHaveLength(19);
     expect(MCP_TOOL_SCOPES.list_templates).toBe("templates:read");
     expect(MCP_TOOL_SCOPES.create_meme).toBe("memes:write");
     expect(MCP_TOOL_SCOPES.schedule_meme).toBe("queue:write");

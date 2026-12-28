@@ -53,6 +53,8 @@ export type McpPrincipal = "anon" | "session" | "api_key";
 export const MCP_TOOL_SCOPES: Readonly<Record<string, string>> = {
   list_templates: "templates:read",
   create_meme: "memes:write",
+  create_post: "memes:write",
+  render_meme: "memes:write",
   get_meme: "memes:read",
   list_memes: "memes:read",
   validate_meme_document: "memes:read",
