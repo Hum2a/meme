@@ -12,11 +12,11 @@ describe("@meme/api", () => {
     expect(json.architecture).toBe("single-worker");
   });
 
-  it("lists all 12 original starter templates on /api/v1/templates", async () => {
+  it("lists all 16 original starter templates on /api/v1/templates", async () => {
     const res = await app.request("/api/v1/templates");
     expect(res.status).toBe(200);
     const json = (await res.json()) as { templates: Array<{ id: string }>; total: number };
-    expect(json.total).toBe(12);
+    expect(json.total).toBe(16);
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
   });
 
@@ -24,9 +24,21 @@ describe("@meme/api", () => {
     const res = await app.request("/api/v1/stats");
     expect(res.status).toBe(200);
     const json = (await res.json()) as { templates: number; mcpTools: number; defaultAiSpendCapUsd: number };
-    expect(json.templates).toBe(12);
+    expect(json.templates).toBe(16);
     expect(json.mcpTools).toBe(8);
     expect(json.defaultAiSpendCapUsd).toBe(0);
+  });
+
+  it("serves OpenAPI 3.1 spec and llms.txt discovery files", async () => {
+    const oa = await app.request("/api/v1/openapi.json");
+    expect(oa.status).toBe(200);
+    const spec = (await oa.json()) as { openapi: string; paths: Record<string, unknown> };
+    expect(spec.openapi).toBe("3.1.0");
+    expect(spec.paths["/api/v1/mcp"]).toBeDefined();
+
+    const llms = await app.request("/llms.txt");
+    expect(llms.status).toBe(200);
+    expect(await llms.text()).toContain("/api/v1/mcp");
   });
 
   it("flags personal names on /api/v1/captions/check for @unsolicited.lore.drops", async () => {

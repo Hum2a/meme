@@ -215,6 +215,77 @@ app.get("/api/v1/stats", async (c) => {
   });
 });
 
+app.get("/api/v1/openapi.json", (c) => {
+  const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
+  return c.json({
+    openapi: "3.1.0",
+    info: {
+      title: "meme.humza.website API",
+      version: "1.0.0",
+      description: "Human/agent parity meme creation API & MCP server on a single Cloudflare Worker.",
+    },
+    servers: [{ url: origin }],
+    paths: {
+      "/api/v1/health": { get: { summary: "Service health & active bindings" } },
+      "/api/v1/stats": { get: { summary: "Live platform counters" } },
+      "/api/v1/templates": { get: { summary: "List original/CC0 starter templates" } },
+      "/api/v1/memes": {
+        get: { summary: "List saved memes" },
+        post: { summary: "Validate and persist a MemeDocument v1 to D1" },
+      },
+      "/api/v1/memes/{slug}": {
+        get: { summary: "Fetch a saved meme with CDN URL and IG dry-run package" },
+        delete: { summary: "Delete an owned meme from D1 and R2" },
+      },
+      "/api/v1/memes/{slug}/image": { put: { summary: "Upload rendered PNG to R2 CDN" } },
+      "/api/v1/captions/check": { post: { summary: "Validate caption & @unsolicited.lore.drops no-personal-names policy" } },
+      "/api/v1/captions/generate-lore": { post: { summary: "Generate deterministic long-description lore-drop caption ($0)" } },
+      "/api/v1/ai/estimate": { post: { summary: "Estimate AI cost against $0 default cap" } },
+      "/api/v1/ig/dry-run": { post: { summary: "Build validated Instagram dry-run package" } },
+      "/api/v1/mcp": { post: { summary: "JSON-RPC 2.0 MCP server (8 tools)" } },
+      "/api/v1/auth/register": { post: { summary: "Register email/password account" } },
+      "/api/v1/auth/login": { post: { summary: "Sign in with email/password" } },
+      "/api/v1/auth/logout": { post: { summary: "Revoke session" } },
+      "/api/v1/auth/me": { get: { summary: "Get authenticated user" } },
+      "/api/v1/auth/api-keys": {
+        get: { summary: "List scoped agent API keys" },
+        post: { summary: "Mint a new scoped agent API key" },
+      },
+    },
+  });
+});
+
+app.get("/llms.txt", (c) => {
+  const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
+  return c.text(
+    [
+      "# meme.humza.website",
+      "> Create, remix, and publish original memes in under 30 seconds — equal power for humans and AI agents.",
+      "",
+      `- MCP Endpoint (JSON-RPC 2.0): ${origin}/api/v1/mcp`,
+      `- OpenAPI 3.1 Spec: ${origin}/api/v1/openapi.json`,
+      `- Templates API (${STARTER_TEMPLATES.length} original SVG templates): ${origin}/api/v1/templates`,
+      `- Live Stats: ${origin}/api/v1/stats`,
+      `- Default AI Spend Cap: $0 (explicit approval required for paid generation)`,
+      `- Instagram account policy: @unsolicited.lore.drops captions must contain no personal names`,
+    ].join("\n")
+  );
+});
+
+app.get("/robots.txt", (c) => {
+  const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
+  return c.text(`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
+});
+
+app.get("/sitemap.xml", (c) => {
+  const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
+  const urls = [`${origin}/`, `${origin}/llms.txt`, `${origin}/api/v1/openapi.json`];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map((u) => `  <url><loc>${u}</loc></url>`)
+    .join("\n")}\n</urlset>`;
+  return c.body(xml, 200, { "Content-Type": "application/xml; charset=utf-8" });
+});
+
 app.get("/api/v1/auth/config", (c) => {
   return c.json({
     anonymousCreation: true,

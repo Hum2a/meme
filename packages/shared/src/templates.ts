@@ -629,6 +629,110 @@ export const STARTER_TEMPLATES: Template[] = [
       { id: "duty", text: "EXISTING TODO LIST", x: 0.79, y: 0.52, maxWidth: 0.24, fontSize: 0.034, fontFamily: "'Inter', system-ui, sans-serif", fill: "#e2e8f0", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
     ],
   },
+  {
+    id: "bell-curve",
+    slug: "bell-curve",
+    name: "Bell Curve Distribution",
+    description: "Clean normal-distribution curve for classic beginner / midwit / veteran agreement jokes.",
+    category: "escalation",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["curve", "chart", "distribution", "iq", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#fafafa"/>
+  <line x1="80" y1="820" x2="1000" y2="820" stroke="#0f172a" stroke-width="6"/>
+  <line x1="540" y1="220" x2="540" y2="820" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="10 10"/>
+  <path d="M 90 818 C 260 818, 340 240, 540 240 C 740 240, 820 818, 990 818" fill="#6366f1" fill-opacity="0.16" stroke="#312e81" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="230" cy="765" r="14" fill="#0f172a"/>
+  <circle cx="540" cy="240" r="16" fill="#4f46e5"/>
+  <circle cx="850" cy="765" r="14" fill="#0f172a"/>
+  <text x="230" y="880" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="24" fill="#475569">0.1%</text>
+  <text x="540" y="880" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="24" fill="#475569">68%</text>
+  <text x="850" y="880" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="24" fill="#475569">0.1%</text>
+</svg>`,
+    defaultLayers: [
+      { id: "left", text: "Just ship it", x: 0.21, y: 0.62, maxWidth: 0.28, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "mid", text: "NOOO you need 14 microservices and a k8s cluster", x: 0.5, y: 0.14, maxWidth: 0.62, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#312e81", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "right", text: "Just ship it", x: 0.79, y: 0.62, maxWidth: 0.28, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+    ],
+  },
+  {
+    id: "starter-pack",
+    slug: "starter-pack",
+    name: "Starter Pack (2×2)",
+    description: "Classic crisp white editorial starter-pack grid with title header and 4 slots.",
+    category: "classic",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["starter-pack", "grid", "2x2", "editorial", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#ffffff"/>
+  <rect x="64" y="190" width="456" height="390" rx="22" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3"/>
+  <rect x="560" y="190" width="456" height="390" rx="22" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3"/>
+  <rect x="64" y="616" width="456" height="390" rx="22" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3"/>
+  <rect x="560" y="616" width="456" height="390" rx="22" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3"/>
+</svg>`,
+    defaultLayers: [
+      { id: "title", text: "The Late-Night Builder Starter Pack", x: 0.5, y: 0.1, maxWidth: 0.88, fontSize: 0.048, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p1", text: "47 open browser tabs", x: 0.27, y: 0.36, maxWidth: 0.36, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p2", text: "Cold coffee mug #3", x: 0.73, y: 0.36, maxWidth: 0.36, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p3", text: "'Just one more tweak'", x: 0.27, y: 0.75, maxWidth: 0.36, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p4", text: "Deploy green at 2:11 AM", x: 0.73, y: 0.75, maxWidth: 0.36, fontSize: 0.036, fontFamily: "'Inter', system-ui, sans-serif", fill: "#1e293b", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+    ],
+  },
+  {
+    id: "boardroom-pitch",
+    slug: "boardroom-pitch",
+    name: "Boardroom Pitch",
+    description: "Original 3-column meeting layout ending with the one honest suggestion.",
+    category: "comparison",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["boardroom", "meeting", "pitch", "corporate", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#09090b"/>
+  <rect x="40" y="40" width="1000" height="290" rx="26" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+  <rect x="40" y="366" width="312" height="674" rx="26" fill="#18181b" stroke="#3f3f46" stroke-width="4"/>
+  <rect x="384" y="366" width="312" height="674" rx="26" fill="#18181b" stroke="#3f3f46" stroke-width="4"/>
+  <rect x="728" y="366" width="312" height="674" rx="26" fill="#3b0764" stroke="#a855f7" stroke-width="4"/>
+  <text x="540" y="96" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="24" fill="#94a3b8" letter-spacing="4">STRATEGY MEETING</text>
+</svg>`,
+    defaultLayers: [
+      { id: "prompt", text: "How do we get more users on the meme site?", x: 0.5, y: 0.19, maxWidth: 0.84, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f8fafc", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "a1", text: "Mandatory 9-step onboarding", x: 0.18, y: 0.65, maxWidth: 0.24, fontSize: 0.032, fontFamily: "'Inter', system-ui, sans-serif", fill: "#cbd5e1", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "a2", text: "Add a giant watermark", x: 0.5, y: 0.65, maxWidth: 0.24, fontSize: 0.032, fontFamily: "'Inter', system-ui, sans-serif", fill: "#cbd5e1", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "a3", text: "Make it free & actually fast", x: 0.82, y: 0.65, maxWidth: 0.24, fontSize: 0.032, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f3e8ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+    ],
+  },
+  {
+    id: "wait-all-orbit",
+    slug: "wait-all-orbit",
+    name: "Wait, It's All...?",
+    description: "Minimal geometric cosmic reveal card for sudden realization memes.",
+    category: "statement",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["space", "orbit", "twist", "always-has-been", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#020617"/>
+  <circle cx="240" cy="240" r="3" fill="#e2e8f0"/><circle cx="880" cy="180" r="4" fill="#cbd5e1"/>
+  <circle cx="160" cy="820" r="3" fill="#94a3b8"/><circle cx="940" cy="760" r="3" fill="#e2e8f0"/>
+  <circle cx="540" cy="540" r="270" fill="#1e3a8a" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="5"/>
+  <ellipse cx="540" cy="540" rx="430" ry="120" fill="none" stroke="#818cf8" stroke-opacity="0.35" stroke-width="4" transform="rotate(-18 540 540)"/>
+</svg>`,
+    defaultLayers: [
+      { id: "top", text: "WAIT, IT'S ALL ONE CLOUDFLARE WORKER?", x: 0.5, y: 0.14, maxWidth: 0.88, fontSize: 0.048, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#f8fafc", stroke: "#000000", strokeWidth: 6, uppercase: true, align: "center" },
+      { id: "bottom", text: "ALWAYS HAS BEEN.", x: 0.5, y: 0.88, maxWidth: 0.88, fontSize: 0.06, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#bae6fd", stroke: "#000000", strokeWidth: 6, uppercase: true, align: "center" },
+    ],
+  },
 ];
 
 export function getTemplateById(id: string): Template | undefined {

@@ -97,6 +97,7 @@ export default function App() {
     setDimensions,
     updateLayer,
     addLayer,
+    duplicateLayer,
     removeLayer,
     selectLayer,
     setCustomBackground,
@@ -155,10 +156,28 @@ export default function App() {
         if (e.shiftKey) redo();
         else undo();
       }
+      if (
+        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key) &&
+        document.activeElement?.tagName !== "TEXTAREA" &&
+        document.activeElement?.tagName !== "INPUT" &&
+        document.activeElement?.tagName !== "SELECT" &&
+        selectedLayerId
+      ) {
+        e.preventDefault();
+        const step = e.shiftKey ? 0.05 : 0.01;
+        const cur = layers.find((l) => l.id === selectedLayerId);
+        if (!cur) return;
+        const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
+        const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
+        updateLayer(selectedLayerId, {
+          x: Math.min(0.95, Math.max(0.05, Number((cur.x + dx).toFixed(3)))),
+          y: Math.min(0.95, Math.max(0.05, Number((cur.y + dy).toFixed(3)))),
+        });
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [undo, redo]);
+  }, [undo, redo, selectedLayerId, layers, updateLayer]);
 
   const doc = useMemo(
     () => toDocument(),
@@ -752,16 +771,26 @@ export default function App() {
                         CAPS
                       </label>
                     </div>
-                    {layers.length > 1 && (
+                    <div className="flex items-center gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-rose-400 hover:text-rose-300"
-                        onClick={() => removeLayer(selectedLayer.id)}
+                        title="Duplicate layer"
+                        onClick={() => duplicateLayer(selectedLayer.id)}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Copy className="h-3.5 w-3.5" />
                       </Button>
-                    )}
+                      {layers.length > 1 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-rose-400 hover:text-rose-300"
+                          onClick={() => removeLayer(selectedLayer.id)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}

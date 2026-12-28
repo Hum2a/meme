@@ -31,6 +31,7 @@ interface EditorState {
   setDimensions: (width: number, height: number) => void;
   updateLayer: (id: string, patch: Partial<TextLayer>, recordHistory?: boolean) => void;
   addLayer: () => void;
+  duplicateLayer: (id: string) => void;
   removeLayer: (id: string) => void;
   selectLayer: (id: string | null) => void;
   setCustomBackground: (dataUrl?: string) => void;
@@ -145,6 +146,24 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       layers: next,
       selectedLayerId:
         state.selectedLayerId === id ? next[0]?.id ?? null : state.selectedLayerId,
+    });
+  },
+
+  duplicateLayer: (id) => {
+    const state = get();
+    const target = state.layers.find((l) => l.id === id);
+    if (!target) return;
+    const newId = `layer-${Date.now().toString(36)}`;
+    const copy: TextLayer = {
+      ...structuredClone(target),
+      id: newId,
+      y: Math.min(0.94, Number((target.y + 0.08).toFixed(3))),
+    };
+    set({
+      history: [...state.history.slice(-24), snapshotOf(state)],
+      future: [],
+      layers: [...state.layers, copy],
+      selectedLayerId: newId,
     });
   },
 
