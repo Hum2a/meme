@@ -45,6 +45,122 @@ function wrapTextLines(
   return lines;
 }
 
+interface GradientSpec {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  stops: string[];
+}
+
+function buildGradientSpec(
+  layer: TextLayer,
+  boundsWidth: number,
+  boundsHeight: number,
+  centerX = 0,
+  centerY = 0
+): GradientSpec | null {
+  if (!layer.gradientEnabled) return null;
+  const stops = layer.gradientStops;
+  if (!stops || stops.length < 2) return null;
+
+  const angleDeg = layer.gradientAngle ?? 90;
+  const rad = (angleDeg * Math.PI) / 180;
+  const dirX = Math.sin(rad);
+  const dirY = -Math.cos(rad);
+
+  const halfW = Math.max(boundsWidth / 2, 1);
+  const halfH = Math.max(boundsHeight / 2, 1);
+  const halfLen = Math.abs(halfW * dirX) + Math.abs(halfH * dirY);
+
+  return {
+    x0: centerX - dirX * halfLen,
+    y0: centerY - dirY * halfLen,
+    x1: centerX + dirX * halfLen,
+    y1: centerY + dirY * halfLen,
+    stops,
+  };
+}
+
+function createCanvasGradientFromSpec(
+  ctx: CanvasRenderingContext2D,
+  spec: GradientSpec,
+  glyphX = 0,
+  glyphY = 0,
+  glyphAngle = 0
+): CanvasGradient {
+  let { x0, y0, x1, y1 } = spec;
+  if (glyphX !== 0 || glyphY !== 0 || glyphAngle !== 0) {
+    const cos = Math.cos(-glyphAngle);
+    const sin = Math.sin(-glyphAngle);
+    const dx0 = x0 - glyphX;
+    const dy0 = y0 - glyphY;
+    x0 = dx0 * cos - dy0 * sin;
+    y0 = dx0 * sin + dy0 * cos;
+    const dx1 = x1 - glyphX;
+    const dy1 = y1 - glyphY;
+    x1 = dx1 * cos - dy1 * sin;
+    y1 = dx1 * sin + dy1 * cos;
+  }
+
+  const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+  const count = spec.stops.length;
+  spec.stops.forEach((color, idx) => {
+    grad.addColorStop(count > 1 ? idx / (count - 1) : 0, color);
+  });
+  return grad;
+}
+
+interface ArcGlyph {
+  char: string;
+  x: number;
+  y: number;
+  angle: number;
+}
+
+function layoutArcLine(
+  ctx: CanvasRenderingContext2D,
+  line: string,
+  offsetY: number,
+  fontSizePx: number,
+  arcBend: number,
+  arcFlip: boolean
+): ArcGlyph[] {
+  const chars = Array.from(line);
+  if (chars.length === 0) return [];
+
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  const lineWidth = widths.reduce((sum, w) => sum + w, 0);
+  if (lineWidth <= 0) return [];
+
+  const effectiveBend = arcFlip ? -arcBend : arcBend;
+  const clampedBend = Math.max(-100, Math.min(100, effectiveBend));
+  const targetSweep = (Math.abs(clampedBend) / 100) * Math.PI * 1.25;
+  const rawRadius = lineWidth / Math.max(targetSweep, 0.001);
+  // Keep radius large enough relative to font height so glyphs don't overlap on short text
+  const minRadius = fontSizePx * 1.25;
+  const radius = Math.max(rawRadius, minRadius);
+  const dir = clampedBend > 0 ? 1 : -1;
+
+  const glyphs: ArcGlyph[] = [];
+  let cursor = -lineWidth / 2;
+  for (let i = 0; i < chars.length; i++) {
+    const w = widths[i];
+    const centerDist = cursor + w / 2;
+    const theta = centerDist / radius;
+    const gx = radius * Math.sin(theta);
+    const gy = offsetY + dir * radius * (1 - Math.cos(theta));
+    glyphs.push({
+      char: chars[i],
+      x: gx,
+      y: gy,
+      angle: dir * theta,
+    });
+    cursor += w;
+  }
+  return glyphs;
+}
+
 function drawTextLayer(
   ctx: CanvasRenderingContext2D,
   layer: TextLayer,
@@ -67,6 +183,8 @@ function drawTextLayer(
   const shadowBlur = (layer.shadowBlur ?? 0) * scale;
   const shadowColor = layer.shadowColor ?? "rgba(0,0,0,0.7)";
   const preset = layer.effectPreset ?? "none";
+  const arcBend = layer.arcBend ?? 0;
+  const arcFlip = layer.arcFlip ?? false;
 
   ctx.save();
   ctx.globalAlpha = opacity;
@@ -99,6 +217,153 @@ function drawTextLayer(
     }
   };
 
+  if (arcBend !== 0) {
+    const arcLines = lines.map((line, index) => {
+      const offsetY = startY + index * lineHeight;
+      return {
+        offsetY,
+        glyphs: layoutArcLine(ctx, line, offsetY, fontSizePx, arcBend, arcFlip),
+      };
+    });
+
+    // Compute overall bounds across all curved glyphs so the gradient spans the full text smoothly
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const al of arcLines) {
+      for (const g of al.glyphs) {
+        if (g.x < minX) minX = g.x;
+        if (g.x > maxX) maxX = g.x;
+        if (g.y < minY) minY = g.y;
+        if (g.y > maxY) maxY = g.y;
+      }
+    }
+    const padX = fontSizePx * 0.5;
+    const padY = fontSizePx * 0.6;
+    const gradSpec =
+      minX <= maxX
+        ? buildGradientSpec(
+            layer,
+            maxX - minX + padX * 2,
+            maxY - minY + padY * 2,
+            (minX + maxX) / 2,
+            (minY + maxY) / 2
+          )
+        : null;
+
+    ctx.textAlign = "center";
+
+    const drawGlyphPass = (
+      glyphs: ArcGlyph[],
+      fn: (g: ArcGlyph) => void
+    ) => {
+      for (const g of glyphs) {
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        if (g.angle !== 0) ctx.rotate(g.angle);
+        fn(g);
+        ctx.restore();
+      }
+    };
+
+    const fillGlyph = (g: ArcGlyph) => {
+      ctx.fillStyle = gradSpec
+        ? createCanvasGradientFromSpec(ctx, gradSpec, g.x, g.y, g.angle)
+        : layer.fill;
+      ctx.fillText(g.char, 0, 0);
+    };
+
+    for (const { glyphs } of arcLines) {
+      if (glyphs.length === 0) continue;
+
+      if (preset === "sticker") {
+        ctx.save();
+        ctx.shadowBlur = Math.max(shadowBlur, 12 * scale);
+        ctx.shadowColor = shadowColor || "rgba(0,0,0,0.45)";
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 4 * scale;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = Math.max(layer.strokeWidth, 10) * scale * 2;
+        drawGlyphPass(glyphs, (g) => ctx.strokeText(g.char, 0, 0));
+        ctx.restore();
+        drawGlyphPass(glyphs, fillGlyph);
+        continue;
+      }
+
+      if (preset === "3d") {
+        const steps = 6;
+        const stepOffset = 2.2 * scale;
+        ctx.save();
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = shadowColor || "#27272a";
+        for (let s = steps; s >= 1; s--) {
+          drawGlyphPass(glyphs, (g) =>
+            ctx.fillText(g.char, s * stepOffset, s * stepOffset)
+          );
+        }
+        ctx.restore();
+      } else if (preset === "retro") {
+        ctx.save();
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = shadowColor || "#f97316";
+        const d = 5 * scale;
+        drawGlyphPass(glyphs, (g) => ctx.fillText(g.char, d, d));
+        ctx.restore();
+      } else if (preset === "neon") {
+        const glowColor = shadowColor || "#22d3ee";
+        ctx.save();
+        ctx.shadowColor = glowColor;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.fillStyle = glowColor;
+        ctx.shadowBlur = Math.max(shadowBlur, 28 * scale);
+        drawGlyphPass(glyphs, (g) => ctx.fillText(g.char, 0, 0));
+        ctx.shadowBlur = Math.max(shadowBlur * 0.5, 12 * scale);
+        drawGlyphPass(glyphs, (g) => ctx.fillText(g.char, 0, 0));
+        ctx.restore();
+      }
+
+      applyShadow();
+      if (layer.strokeWidth > 0) {
+        ctx.strokeStyle = layer.stroke;
+        ctx.lineWidth = layer.strokeWidth * scale * 2;
+        drawGlyphPass(glyphs, (g) => ctx.strokeText(g.char, 0, 0));
+      }
+      if (preset === "neon") {
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = "transparent";
+      }
+      drawGlyphPass(glyphs, fillGlyph);
+    }
+
+    ctx.restore();
+    return;
+  }
+
+  const widestLine = lines.reduce(
+    (max, line) => Math.max(max, ctx.measureText(line).width),
+    0
+  );
+  const gradCenterX =
+    layer.align === "left"
+      ? widestLine / 2
+      : layer.align === "right"
+      ? -widestLine / 2
+      : 0;
+  const gradSpec = buildGradientSpec(
+    layer,
+    widestLine,
+    totalHeight,
+    gradCenterX,
+    0
+  );
+  const resolvedFill = gradSpec
+    ? createCanvasGradientFromSpec(ctx, gradSpec)
+    : layer.fill;
+
   lines.forEach((line, index) => {
     const offsetY = startY + index * lineHeight;
 
@@ -113,7 +378,7 @@ function drawTextLayer(
       ctx.lineWidth = Math.max(layer.strokeWidth, 10) * scale * 2;
       ctx.strokeText(line, 0, offsetY);
       ctx.restore();
-      ctx.fillStyle = layer.fill;
+      ctx.fillStyle = resolvedFill;
       ctx.fillText(line, 0, offsetY);
       return;
     }
@@ -161,7 +426,7 @@ function drawTextLayer(
       ctx.shadowBlur = 0;
       ctx.shadowColor = "transparent";
     }
-    ctx.fillStyle = layer.fill;
+    ctx.fillStyle = resolvedFill;
     ctx.fillText(line, 0, offsetY);
   });
 

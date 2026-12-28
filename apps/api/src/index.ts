@@ -28,6 +28,10 @@ import {
   SESSION_COOKIE_NAME,
   verifyPassword,
 } from "./lib/auth";
+import {
+  InMemoryTokenBucketLimiter,
+  createRateLimitMiddleware,
+} from "./lib/rate-limiter";
 
 type Bindings = {
   ENVIRONMENT?: string;
@@ -39,6 +43,8 @@ type Bindings = {
 };
 
 export const app = new Hono<{ Bindings: Bindings }>();
+
+const rateLimiter = new InMemoryTokenBucketLimiter();
 
 app.use("*", async (c, next) => {
   const origin = c.env?.CORS_ORIGIN || c.req.header("origin") || "*";
@@ -53,6 +59,8 @@ app.use("*", async (c, next) => {
   c.header("X-Frame-Options", "SAMEORIGIN");
   return res;
 });
+
+app.use("/api/v1/*", createRateLimitMiddleware(rateLimiter));
 
 const RegisterSchema = z.object({
   email: z.string().email().max(200),

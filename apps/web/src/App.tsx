@@ -1,13 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ASPECT_PRESETS,
+  DEFAULT_CROP_RECT,
+  DEFAULT_IMAGE_ADJUSTMENTS,
+  DEFAULT_IMAGE_MASK,
   FONT_OPTIONS,
+  GRADIENT_PRESETS,
   ALL_TEMPLATES as STARTER_TEMPLATES,
   TEXT_EFFECT_PRESETS,
   buildInstagramDryRunPackage,
   checkCaptionSafety,
   svgToDataUri,
+  type CropRect,
   type ExportFormat,
+  type ImageAdjustments,
+  type ImageMask,
   type TextAlign,
 } from "@meme/shared";
 import {
@@ -53,6 +60,7 @@ import { CommandPalette } from "./components/CommandPalette";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { TemplateMarquee } from "./components/TemplateMarquee";
 import { SpotlightCard } from "./components/SpotlightCard";
+import { ImageToolsPanel } from "./components/ImageToolsPanel";
 import { Button } from "./components/ui/button";
 import { exportCanvasToBlob } from "./lib/canvas-renderer";
 import { cn } from "./lib/utils";
@@ -89,6 +97,10 @@ export default function App() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
+  const [showImageTools, setShowImageTools] = useState(false);
+  const [imageCrop, setImageCrop] = useState<CropRect>(DEFAULT_CROP_RECT);
+  const [imageMask, setImageMask] = useState<ImageMask>(DEFAULT_IMAGE_MASK);
+  const [imageAdjustments, setImageAdjustments] = useState<ImageAdjustments>(DEFAULT_IMAGE_ADJUSTMENTS);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [savedUrl, setSavedUrl] = useState<string | null>(null);
   const [jsonImportText, setJsonImportText] = useState("");
@@ -995,6 +1007,88 @@ export default function App() {
                     </div>
                   </div>
 
+                  {/* Arc / Curved Text (PRJ-4540) */}
+                  <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">
+                        Arc Bend ({selectedLayer.arcBend ?? 0})
+                      </span>
+                      <label className="flex items-center gap-1 text-[10px] text-zinc-400 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={selectedLayer.arcFlip ?? false}
+                          onChange={(e) => updateLayer(selectedLayer.id, { arcFlip: e.target.checked })}
+                          className="accent-indigo-500"
+                        />
+                        Flip
+                      </label>
+                    </div>
+                    <input
+                      type="range"
+                      min={-100}
+                      max={100}
+                      step={5}
+                      value={selectedLayer.arcBend ?? 0}
+                      onChange={(e) => updateLayer(selectedLayer.id, { arcBend: parseFloat(e.target.value) })}
+                      className="w-full accent-indigo-500"
+                    />
+                  </div>
+
+                  {/* Gradient Text Fill (PRJ-4541) */}
+                  <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">
+                        Gradient Fill
+                      </span>
+                      <label className="flex items-center gap-1 text-[10px] text-zinc-400 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={selectedLayer.gradientEnabled ?? false}
+                          onChange={(e) => updateLayer(selectedLayer.id, { gradientEnabled: e.target.checked })}
+                          className="accent-indigo-500"
+                        />
+                        Enable
+                      </label>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {GRADIENT_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          onClick={() =>
+                            updateLayer(
+                              selectedLayer.id,
+                              {
+                                gradientEnabled: true,
+                                gradientAngle: preset.angle,
+                                gradientStops: [...preset.stops],
+                              },
+                              true
+                            )
+                          }
+                          className="px-2 py-1 rounded-lg text-[10px] font-medium border border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-indigo-400/50 cursor-pointer transition-colors"
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                    {selectedLayer.gradientEnabled && (
+                      <div className="space-y-1 pt-1">
+                        <label className="text-[10px] text-zinc-500 block">
+                          Angle ({selectedLayer.gradientAngle ?? 90}°)
+                        </label>
+                        <input
+                          type="range"
+                          min={0}
+                          max={360}
+                          step={5}
+                          value={selectedLayer.gradientAngle ?? 90}
+                          onChange={(e) => updateLayer(selectedLayer.id, { gradientAngle: parseFloat(e.target.value) })}
+                          className="w-full accent-indigo-500"
+                        />
+                      </div>
+                    )}
+                  </div>
+
                   <div className="flex items-center justify-end gap-0.5 pt-1">
                     <div className="flex items-center gap-0.5">
                       <Button
@@ -1043,6 +1137,33 @@ export default function App() {
                   </div>
                 </div>
               )}
+
+              <div className="pt-3 border-t border-zinc-800 space-y-2">
+                <button
+                  onClick={() => setShowImageTools((v) => !v)}
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-zinc-300 hover:border-indigo-400/50 cursor-pointer transition-colors"
+                >
+                  <span>Image Tools (Crop · Mask · Adjust · SVG)</span>
+                  <span className="text-zinc-500">{showImageTools ? "Hide" : "Show"}</span>
+                </button>
+                {showImageTools && (
+                  <ImageToolsPanel
+                    crop={imageCrop}
+                    onCropChange={setImageCrop}
+                    mask={imageMask}
+                    onMaskChange={setImageMask}
+                    adjustments={imageAdjustments}
+                    onAdjustmentsChange={setImageAdjustments}
+                    srcWidth={width}
+                    srcHeight={height}
+                    onSvgImported={(sanitizedSvg) => {
+                      const dataUri = svgToDataUri(sanitizedSvg);
+                      setCustomBackground(dataUri);
+                      flash("Sanitized SVG applied as canvas background");
+                    }}
+                  />
+                )}
+              </div>
 
               <div className="pt-3 border-t border-zinc-800 flex items-center justify-between gap-2">
                 <Button variant="ghost" size="sm" onClick={handleCopyJson}>

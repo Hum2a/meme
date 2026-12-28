@@ -111,6 +111,33 @@ export const TEXT_EFFECT_PRESETS = [
   },
 ] as const;
 
+export const GRADIENT_PRESETS = [
+  {
+    id: "rainbow",
+    label: "Rainbow",
+    angle: 90,
+    stops: ["#ef4444", "#eab308", "#22c55e", "#6366f1"],
+  },
+  {
+    id: "fire",
+    label: "Fire",
+    angle: 180,
+    stops: ["#fef08a", "#f97316", "#dc2626"],
+  },
+  {
+    id: "ice",
+    label: "Ice",
+    angle: 180,
+    stops: ["#ecfeff", "#22d3ee", "#2563eb"],
+  },
+  {
+    id: "vaporwave",
+    label: "Vaporwave",
+    angle: 90,
+    stops: ["#f472b6", "#c084fc", "#22d3ee"],
+  },
+] as const;
+
 export const TextLayerSchema = z.object({
   id: z.string().min(1),
   text: z.string().max(400),
@@ -135,6 +162,20 @@ export const TextLayerSchema = z.object({
   shadowBlur: z.number().min(0).max(40).default(0),
   shadowColor: z.string().default("rgba(0,0,0,0.7)"),
   effectPreset: TextEffectPresetSchema.default("none"),
+  /** Circular arc bend (-100..100, 0 = straight) */
+  arcBend: z.number().min(-100).max(100).default(0),
+  /** Flips reading direction along the arc */
+  arcFlip: z.boolean().default(false),
+  /** Enables linear gradient text fill */
+  gradientEnabled: z.boolean().default(false),
+  /** Gradient direction angle in degrees (0..360) */
+  gradientAngle: z.number().min(0).max(360).default(90),
+  /** Hex color stops for linear gradient (2..4 stops) */
+  gradientStops: z
+    .array(z.string().regex(/^#[0-9a-fA-F]{3,8}$/))
+    .min(2)
+    .max(4)
+    .default(["#6366f1", "#ec4899"]),
 });
 export type TextLayer = Omit<
   z.infer<typeof TextLayerSchema>,
@@ -145,6 +186,11 @@ export type TextLayer = Omit<
   | "shadowBlur"
   | "shadowColor"
   | "effectPreset"
+  | "arcBend"
+  | "arcFlip"
+  | "gradientEnabled"
+  | "gradientAngle"
+  | "gradientStops"
 > & {
   opacity?: number;
   hidden?: boolean;
@@ -153,6 +199,11 @@ export type TextLayer = Omit<
   shadowBlur?: number;
   shadowColor?: string;
   effectPreset?: TextEffectPreset;
+  arcBend?: number;
+  arcFlip?: boolean;
+  gradientEnabled?: boolean;
+  gradientAngle?: number;
+  gradientStops?: string[];
 };
 
 export const TemplateSchema = z.object({
