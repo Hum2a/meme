@@ -27,7 +27,10 @@ export const BiasLensBriefSchema = z
     headline: z.string().max(300).optional(),
     title: z.string().max(300).optional(),
     summary: z.string().max(2000).optional(),
-    source: z.string().max(120).optional(),
+    excerpt: z.string().max(2000).optional(),
+    source: z
+      .union([z.string().max(120), z.object({ name: z.string().max(120).optional(), url: z.string().max(500).optional() }).passthrough()])
+      .optional(),
     sourceName: z.string().max(120).optional(),
     url: z.string().max(500).optional(),
     imageUrl: z.string().max(2000).optional(),
@@ -35,8 +38,8 @@ export const BiasLensBriefSchema = z
     suggestedHook: z.string().max(300).optional(),
     hook: z.string().max(300).optional(),
     angle: z.string().max(500).optional(),
-    risk: z.number().optional(),
-    memeability: z.number().optional(),
+    risk: z.union([z.number(), z.object({}).passthrough()]).optional(),
+    memeability: z.union([z.number(), z.object({}).passthrough()]).optional(),
   })
   .passthrough();
 export type BiasLensBrief = z.infer<typeof BiasLensBriefSchema>;
@@ -241,8 +244,10 @@ export function buildPostSvg(req: CreatePostRequest, resolvedImages: Map<number,
 
 export function buildPostCaption(req: CreatePostRequest): { caption: string; altText: string } {
   const headline = resolveHeadline(req).replace(/\*/g, "");
-  const source = req.brief?.sourceName ?? req.brief?.source;
-  const summary = req.brief?.summary?.trim();
+  const source =
+    req.brief?.sourceName ??
+    (typeof req.brief?.source === "string" ? req.brief.source : req.brief?.source?.name);
+  const summary = (req.brief?.summary ?? req.brief?.excerpt)?.trim();
   const caption =
     req.caption ??
     [

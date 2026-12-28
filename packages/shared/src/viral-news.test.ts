@@ -19,6 +19,20 @@ describe("viral-news pipeline", () => {
     expect(altText).toContain("City bans Mondays");
   });
 
+  it("accepts verbatim BiasLens brief (source object + excerpt)", () => {
+    const req = CreatePostRequestSchema.parse({
+      brief: {
+        headline: "London has had biggest exodus of residents among global capitals, says OECD",
+        excerpt: "OECD data shows London lost more residents than any other global capital.",
+        source: { sourceId: "the-guardian", name: "The Guardian", url: "https://theguardian.com/x" },
+        risk: { score: 10 },
+      },
+    });
+    const { caption } = buildPostCaption(req);
+    expect(caption).toContain("Source: The Guardian");
+    expect(caption).toContain("OECD data");
+  });
+
   it("builds SVG with scrim, tag, accent words, footer and image layers", () => {
     const req = CreatePostRequestSchema.parse({
       headline: "Londoners are *fleeing* the capital",
