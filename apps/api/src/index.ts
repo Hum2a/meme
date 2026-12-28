@@ -65,6 +65,25 @@ import {
   recordTelemetryEvent,
   resolveRequestAuth,
 } from "./lib/admin";
+import {
+  checkSignupVelocity,
+  isDisposableEmail,
+} from "./lib/abuse-guard";
+
+const ALLOWED_UPLOAD_MIME_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+]);
+
+function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 type Bindings = {
   ENVIRONMENT?: string;
@@ -102,7 +121,10 @@ const ToggleFlagSchema = z.object({
 });
 
 app.use("*", async (c, next) => {
-  const origin = c.env?.CORS_ORIGIN || c.req.header("origin") || "*";
+  const configuredOrigin = c.env?.CORS_ORIGIN || c.env?.PUBLIC_ORIGIN || "https://meme.humza.website";
+  const reqOrigin = c.req.header("origin");
+  const isLocalDev = Boolean(reqOrigin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(reqOrigin));
+  const origin = reqOrigin && (reqOrigin === configuredOrigin || isLocalDev) ? reqOrigin : configuredOrigin;
   const res = await cors({
     origin,
     credentials: true,
@@ -501,6 +523,21 @@ app.post("/api/v1/auth/register", async (c) => {
   }
 
   const email = parsed.data.email.trim().toLowerCase();
+  if (isDisposableEmail(email)) {
+    return c.json({ error: "disposable_email_blocked" }, 400);
+  }
+  const clientIp =
+    c.req.header("cf-connecting-ip") ||
+    c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown";
+  const velocity = checkSignupVelocity(clientIp);
+  if (!velocity.allowed) {
+    c.header("Retry-After", String(velocity.retryAfterSeconds));
+    return c.json(
+      { error: "signup_velocity_exceeded", retryAfterSeconds: velocity.retryAfterSeconds },
+      429
+    );
+  }
   const existing = await db.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
   if (existing) {
     return c.json({ error: "email_already_registered" }, 409);
@@ -849,7 +886,14 @@ app.put("/api/v1/memes/:slug/image", async (c) => {
   const slug = c.req.param("slug").replace(/[^a-zA-Z0-9_-]/g, "");
   if (!slug) return c.json({ error: "invalid_slug" }, 400);
 
-  const contentType = c.req.header("content-type") ?? "image/png";
+  const rawContentType = (c.req.header("content-type") ?? "image/png").split(";")[0].trim().toLowerCase();
+  if (!ALLOWED_UPLOAD_MIME_TYPES.has(rawContentType)) {
+    return c.json(
+      { error: "unsupported_media_type", allowed: Array.from(ALLOWED_UPLOAD_MIME_TYPES) },
+      415
+    );
+  }
+  const contentType = rawContentType;
   const body = await c.req.arrayBuffer();
   if (body.byteLength === 0 || body.byteLength > 8 * 1024 * 1024) {
     return c.json({ error: "invalid_image_size" }, 400);
@@ -1408,8 +1452,9 @@ app.get("/m/:slug", async (c) => {
   const indexRes = await c.env.ASSETS.fetch(new Request(`${origin}/index.html`));
   const html = await indexRes.text();
 
+  const safeSlug = escapeHtml(slug);
   const ogImage = `${origin}/cdn/memes/${encodeURIComponent(slug)}.png`;
-  const title = `Meme ${slug} — meme.humza.website`;
+  const title = `Meme ${safeSlug} — meme.humza.website`;
   const metaTags = `
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="Remix this meme in under 30 seconds — zero login, zero watermark, MCP parity for agents." />
