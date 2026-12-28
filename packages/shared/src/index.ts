@@ -8,3 +8,4 @@ export * from "./feedback-loop";
 export * from "./experiments";
 export * from "./safety";
 export * from "./discovery";
+export * from "./profiles";
