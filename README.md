@@ -6,8 +6,10 @@ Create, remix, and publish original memes in under 30 seconds — with equal pow
 
 ## Architecture
 
-- `apps/web` — React 19 + Vite + TypeScript + Tailwind v4 SPA (Cloudflare Pages). Includes code-split Canvas editor with anonymous PNG/JPG export, template picker, long-description algorithm mode caption composer, and design system playground.
-- `apps/api` — Cloudflare Workers + Hono REST API (`/api/v1/*`) + Drizzle D1 schema skeleton + MCP tool manifest.
+Single Cloudflare Worker architecture on `meme.humza.website` (frontend + API + CDN on one origin, no separate Pages setup):
+
+- `apps/web` — React 19 + Vite + TypeScript + Tailwind v4 SPA built to `apps/web/dist` and served by Cloudflare Workers Static Assets. Includes Canvas editor with anonymous PNG/JPEG/WebP export, template picker, long-description algorithm mode caption composer, and Agent/MCP JSON view.
+- `apps/api` — Cloudflare Workers + Hono entry point serving Static Assets, `/api/v1/*`, and `/cdn/*` (R2-backed once provisioned), plus Drizzle D1 schema skeleton and MCP tool manifest.
 - `apps/render-worker` — Cloudflare Queues render consumer stub for future server-side/agent rendering.
 - `packages/shared` — Shared Zod schemas (`MemeDocument`, `Template`, `CaptionDraft`), original/CC0 SVG starter template catalogue, and `@unsolicited.lore.drops` caption safety validator.
 

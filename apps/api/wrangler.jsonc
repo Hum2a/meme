@@ -1,8 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "meme-api",
+  "name": "meme",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-27",
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/cdn/*"]
+  },
   "observability": {
     "enabled": true,
     "traces": {
@@ -11,6 +17,6 @@
   },
   "vars": {
     "ENVIRONMENT": "local",
-    "CORS_ORIGIN": "http://localhost:5173"
+    "PUBLIC_ORIGIN": "https://meme.humza.website"
   }
 }

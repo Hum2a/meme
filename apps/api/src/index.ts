@@ -12,6 +12,8 @@ import {
 type Bindings = {
   ENVIRONMENT?: string;
   CORS_ORIGIN?: string;
+  PUBLIC_ORIGIN?: string;
+  ASSETS?: Fetcher;
 };
 
 export const app = new Hono<{ Bindings: Bindings }>();
@@ -125,6 +127,26 @@ app.get("/api/v1/mcp/tools", (c) => {
     protocol: "mcp-manifest-v0",
     tools: MCP_TOOLS,
   });
+});
+
+// Single-worker CDN route stub (will stream from R2 binding once provisioned)
+app.get("/cdn/*", (c) => {
+  return c.json(
+    {
+      error: "cdn_asset_not_provisioned",
+      message: "R2 bucket binding will serve /cdn/* assets directly from this Worker once provisioned.",
+      path: c.req.path,
+    },
+    404
+  );
+});
+
+// Single-worker SPA fallback for non-API/CDN routes
+app.all("*", (c) => {
+  if (c.env?.ASSETS) {
+    return c.env.ASSETS.fetch(c.req.raw);
+  }
+  return c.json({ error: "not_found" }, 404);
 });
 
 export default app;

@@ -60,6 +60,9 @@
 - `/editor` — Full canvas editor (code-split route) with text layers, styling controls, caption mode, and anonymous export.
 - `/playground` — Design system & component showcase (shadcn + ReactBits + `@hum2a/playground` slot).
 - `/api/v1/*` — Versioned Cloudflare Workers + Hono REST API (OpenAPI-aligned).
+- `/cdn/*` — Single-worker CDN route backed by R2 once provisioned.
+
+All frontend assets (`apps/web/dist`), `/api/v1/*`, and `/cdn/*` run on a **single Cloudflare Worker** at `meme.humza.website` (no separate Pages project).
 
 ## 7. Open Questions & Decisions Log
 
