@@ -1,11 +1,17 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import {
+  AiEstimateRequestSchema,
+  AiGenerationKindSchema,
   CaptionCheckRequestSchema,
+  DEFAULT_AI_SPEND_CAP_USD,
+  IgDryRunRequestSchema,
   MemeDocumentSchema,
   STARTER_TEMPLATES,
   buildAlgorithmLoreCaption,
+  buildInstagramDryRunPackage,
   checkCaptionSafety,
+  estimateAiCost,
   getTemplateById,
 } from "@meme/shared";
 
@@ -31,32 +37,81 @@ const MCP_TOOLS = [
   {
     name: "list_templates",
     description: "List original/CC0 meme templates with normalized text-layer slots.",
-    inputSchema: { type: "object", properties: { category: { type: "string" } } },
+    inputSchema: {
+      type: "object",
+      properties: { category: { type: "string" } },
+    },
   },
   {
     name: "validate_meme_document",
     description: "Validate a versioned MemeDocument JSON payload (human/agent parity).",
-    inputSchema: { type: "object", required: ["schemaVersion", "templateId", "width", "height", "layers"] },
+    inputSchema: {
+      type: "object",
+      required: ["schemaVersion", "templateId", "width", "height", "layers"],
+    },
   },
   {
     name: "generate_caption",
-    description: "Generate a deterministic long-description lore-drop caption with no-personal-names check for @unsolicited.lore.drops.",
-    inputSchema: { type: "object", required: ["templateId", "lines"] },
+    description: "Generate a deterministic long-description lore-drop caption ($0) with no-personal-names check for @unsolicited.lore.drops.",
+    inputSchema: {
+      type: "object",
+      required: ["templateId", "lines"],
+      properties: {
+        templateId: { type: "string" },
+        lines: { type: "array", items: { type: "string" } },
+      },
+    },
+  },
+  {
+    name: "check_caption_safety",
+    description: "Validate a caption against length limits and the @unsolicited.lore.drops no-personal-names policy.",
+    inputSchema: {
+      type: "object",
+      required: ["caption"],
+      properties: {
+        caption: { type: "string" },
+        account: { type: "string" },
+        mode: { type: "string", enum: ["short", "long-lore-drop"] },
+      },
+    },
   },
   {
     name: "estimate_ai_cost",
-    description: "Estimate cost before any paid AI generation call (returns $0 for deterministic templates).",
-    inputSchema: { type: "object", required: ["kind"] },
+    description: "Estimate cost before any paid AI generation call ($0 default cap requires approval for paid spend).",
+    inputSchema: {
+      type: "object",
+      required: ["kind"],
+      properties: {
+        kind: { type: "string", enum: ["deterministic-caption", "ai-caption", "ai-image-draft", "ai-image-hd"] },
+        count: { type: "number" },
+      },
+    },
   },
 ];
 
 app.get("/api/v1/health", (c) => {
   return c.json({
     ok: true,
-    service: "meme-api",
+    service: "meme",
     version: "v1",
+    architecture: "single-worker",
     environment: c.env?.ENVIRONMENT ?? "local",
     timestamp: new Date().toISOString(),
+  });
+});
+
+app.get("/api/v1/auth/config", (c) => {
+  return c.json({
+    anonymousCreation: true,
+    anonymousExport: true,
+    methods: {
+      emailPassword: true,
+      magicLink: true,
+      oauth: ["github", "google"],
+      plannedOauth: ["discord"],
+    },
+    apiKeysForAgents: true,
+    status: "schema_ready_awaiting_d1_and_secrets",
   });
 });
 
@@ -96,12 +151,9 @@ app.post("/api/v1/captions/check", async (c) => {
   if (!parsed.success) {
     return c.json({ ok: false, issues: parsed.error.issues }, 400);
   }
-  const result = checkCaptionSafety(
-    parsed.data.caption,
-    parsed.data.account,
-    parsed.data.mode
+  return c.json(
+    checkCaptionSafety(parsed.data.caption, parsed.data.account, parsed.data.mode)
   );
-  return c.json(result);
 });
 
 app.post("/api/v1/captions/generate-lore", async (c) => {
@@ -121,12 +173,184 @@ app.post("/api/v1/captions/generate-lore", async (c) => {
   });
 });
 
+app.post("/api/v1/ai/estimate", async (c) => {
+  const raw = await c.req.json().catch(() => null);
+  const parsed = AiEstimateRequestSchema.safeParse(raw);
+  if (!parsed.success) {
+    return c.json({ ok: false, issues: parsed.error.issues }, 400);
+  }
+  return c.json(estimateAiCost(parsed.data.kind, parsed.data.count, DEFAULT_AI_SPEND_CAP_USD));
+});
+
+app.post("/api/v1/ai/generate", async (c) => {
+  const raw = (await c.req.json().catch(() => null)) as {
+    kind?: unknown;
+    count?: number;
+    approvalConfirmed?: boolean;
+  } | null;
+  const kindParsed = AiGenerationKindSchema.safeParse(raw?.kind);
+  if (!kindParsed.success) {
+    return c.json({ ok: false, error: "invalid_kind" }, 400);
+  }
+  const estimate = estimateAiCost(kindParsed.data, raw?.count ?? 1, DEFAULT_AI_SPEND_CAP_USD);
+  if (estimate.requiresApproval && !raw?.approvalConfirmed) {
+    return c.json(
+      {
+        ok: false,
+        error: "approval_required",
+        estimate,
+      },
+      402
+    );
+  }
+  if (kindParsed.data === "deterministic-caption") {
+    return c.json({
+      ok: true,
+      estimate,
+      provider: "deterministic-template",
+      message: "Use POST /api/v1/captions/generate-lore for deterministic captions ($0).",
+    });
+  }
+  return c.json(
+    {
+      ok: false,
+      error: "provider_not_configured",
+      estimate,
+      message: "Paid AI provider keys are not yet configured on this Worker.",
+    },
+    503
+  );
+});
+
+app.post("/api/v1/ig/dry-run", async (c) => {
+  const raw = await c.req.json().catch(() => null);
+  const parsed = IgDryRunRequestSchema.safeParse(raw);
+  if (!parsed.success) {
+    return c.json({ ok: false, issues: parsed.error.issues }, 400);
+  }
+  const pkg = buildInstagramDryRunPackage(
+    parsed.data.document,
+    parsed.data.account,
+    parsed.data.altText,
+    parsed.data.scheduledForIso
+  );
+  return c.json(pkg, pkg.ok ? 200 : 400);
+});
+
 app.get("/api/v1/mcp/tools", (c) => {
   return c.json({
     server: "meme.humza.website",
-    protocol: "mcp-manifest-v0",
+    protocol: "2025-03-26",
     tools: MCP_TOOLS,
   });
+});
+
+// Minimal JSON-RPC 2.0 MCP server endpoint (PRJ-5370..PRJ-5377 foundation)
+app.post("/api/v1/mcp", async (c) => {
+  const rpc = (await c.req.json().catch(() => null)) as {
+    jsonrpc?: string;
+    id?: string | number | null;
+    method?: string;
+    params?: Record<string, unknown>;
+  } | null;
+
+  if (!rpc || rpc.jsonrpc !== "2.0" || !rpc.method) {
+    return c.json(
+      { jsonrpc: "2.0", id: rpc?.id ?? null, error: { code: -32600, message: "Invalid Request" } },
+      400
+    );
+  }
+
+  const reply = (result: unknown) =>
+    c.json({ jsonrpc: "2.0", id: rpc.id ?? null, result });
+
+  if (rpc.method === "initialize") {
+    return reply({
+      protocolVersion: "2025-03-26",
+      serverInfo: { name: "meme.humza.website", version: "0.1.0" },
+      capabilities: { tools: {} },
+    });
+  }
+
+  if (rpc.method === "tools/list") {
+    return reply({ tools: MCP_TOOLS });
+  }
+
+  if (rpc.method === "tools/call") {
+    const toolName = String(rpc.params?.name ?? "");
+    const args = (rpc.params?.arguments ?? {}) as Record<string, unknown>;
+
+    if (toolName === "list_templates") {
+      const cat = typeof args.category === "string" ? args.category : undefined;
+      const items = cat
+        ? STARTER_TEMPLATES.filter((t) => t.category === cat)
+        : STARTER_TEMPLATES;
+      return reply({
+        content: [{ type: "text", text: JSON.stringify({ templates: items, total: items.length }) }],
+      });
+    }
+
+    if (toolName === "validate_meme_document") {
+      const parsed = MemeDocumentSchema.safeParse(args);
+      return reply({
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              parsed.success
+                ? { ok: true, document: parsed.data }
+                : { ok: false, issues: parsed.error.issues }
+            ),
+          },
+        ],
+      });
+    }
+
+    if (toolName === "generate_caption") {
+      const tpl = typeof args.templateId === "string" ? getTemplateById(args.templateId) : undefined;
+      const lines = Array.isArray(args.lines) ? args.lines.map(String) : [];
+      const caption = buildAlgorithmLoreCaption(lines, tpl?.name ?? "Meme");
+      const safety = checkCaptionSafety(caption, "@unsolicited.lore.drops", "long-lore-drop");
+      return reply({
+        content: [{ type: "text", text: JSON.stringify({ caption, costUsd: 0, safety }) }],
+      });
+    }
+
+    if (toolName === "check_caption_safety") {
+      const parsed = CaptionCheckRequestSchema.safeParse(args);
+      if (!parsed.success) {
+        return reply({
+          isError: true,
+          content: [{ type: "text", text: JSON.stringify({ issues: parsed.error.issues }) }],
+        });
+      }
+      const res = checkCaptionSafety(parsed.data.caption, parsed.data.account, parsed.data.mode);
+      return reply({ content: [{ type: "text", text: JSON.stringify(res) }] });
+    }
+
+    if (toolName === "estimate_ai_cost") {
+      const parsed = AiEstimateRequestSchema.safeParse(args);
+      if (!parsed.success) {
+        return reply({
+          isError: true,
+          content: [{ type: "text", text: JSON.stringify({ issues: parsed.error.issues }) }],
+        });
+      }
+      return reply({
+        content: [{ type: "text", text: JSON.stringify(estimateAiCost(parsed.data.kind, parsed.data.count)) }],
+      });
+    }
+
+    return c.json(
+      { jsonrpc: "2.0", id: rpc.id ?? null, error: { code: -32601, message: `Unknown tool: ${toolName}` } },
+      404
+    );
+  }
+
+  return c.json(
+    { jsonrpc: "2.0", id: rpc.id ?? null, error: { code: -32601, message: `Method not found: ${rpc.method}` } },
+    404
+  );
 });
 
 // Single-worker CDN route stub (will stream from R2 binding once provisioned)

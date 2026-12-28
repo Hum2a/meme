@@ -344,6 +344,181 @@ export const STARTER_TEMPLATES: Template[] = [
       },
     ],
   },
+  {
+    id: "side-by-side",
+    slug: "side-by-side",
+    name: "Expectation vs Reality",
+    description: "Clean split-screen comparison card for quick contrast jokes and product roasts.",
+    category: "comparison",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["split", "comparison", "expectation", "reality", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect x="0" y="0" width="536" height="1080" fill="#0f172a"/>
+  <rect x="544" y="0" width="536" height="1080" fill="#18181b"/>
+  <rect x="0" y="0" width="536" height="120" fill="#0d9488"/>
+  <rect x="544" y="0" width="536" height="120" fill="#be123c"/>
+  <text x="268" y="74" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="38" fill="#ffffff" letter-spacing="4">EXPECTATION</text>
+  <text x="812" y="74" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="38" fill="#ffffff" letter-spacing="4">REALITY</text>
+  <rect x="536" y="0" width="8" height="1080" fill="#09090b"/>
+  <circle cx="268" cy="540" r="140" fill="#14b8a6" fill-opacity="0.16" stroke="#2dd4bf" stroke-opacity="0.4" stroke-width="3"/>
+  <circle cx="812" cy="540" r="140" fill="#f43f5e" fill-opacity="0.16" stroke="#fb7185" stroke-opacity="0.4" stroke-width="3"/>
+</svg>`,
+    defaultLayers: [
+      {
+        id: "left",
+        text: "A quick 10-minute CSS tweak",
+        x: 0.25,
+        y: 0.5,
+        maxWidth: 0.42,
+        fontSize: 0.052,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#f0fdfa",
+        stroke: "#000000",
+        strokeWidth: 0,
+        uppercase: false,
+        align: "center",
+      },
+      {
+        id: "right",
+        text: "3 hours later rewriting the layout grid",
+        x: 0.75,
+        y: 0.5,
+        maxWidth: 0.42,
+        fontSize: 0.052,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#fff1f2",
+        stroke: "#000000",
+        strokeWidth: 0,
+        uppercase: false,
+        align: "center",
+      },
+    ],
+  },
+  {
+    id: "breaking-news",
+    slug: "breaking-news",
+    name: "Breaking Lore Alert",
+    description: "Original broadcast lower-third template built for urgent shitpost announcements.",
+    category: "statement",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["news", "breaking", "broadcast", "lore", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <defs>
+    <linearGradient id="bn" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="url(#bn)"/>
+  <circle cx="940" cy="120" r="14" fill="#ef4444"/>
+  <text x="910" y="130" text-anchor="end" font-family="ui-monospace, monospace" font-weight="700" font-size="28" fill="#fca5a5" letter-spacing="3">LIVE</text>
+  <rect x="64" y="680" width="380" height="68" fill="#dc2626"/>
+  <text x="254" y="726" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="34" fill="#ffffff" letter-spacing="4">BREAKING NEWS</text>
+  <rect x="64" y="748" width="952" height="220" fill="#f8fafc"/>
+  <rect x="64" y="968" width="952" height="44" fill="#1e3a8a"/>
+  <text x="540" y="998" text-anchor="middle" font-family="ui-monospace, monospace" font-size="22" fill="#dbeafe" letter-spacing="3">DEVELOPING STORY · SOURCES CONFIRM NO SLEEP</text>
+</svg>`,
+    defaultLayers: [
+      {
+        id: "headline",
+        text: "Local developer says 'one small fix' before vanishing for 4 hours",
+        x: 0.5,
+        y: 0.795,
+        maxWidth: 0.82,
+        fontSize: 0.048,
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fill: "#0f172a",
+        stroke: "#000000",
+        strokeWidth: 0,
+        uppercase: false,
+        align: "center",
+      },
+      {
+        id: "top-tag",
+        text: "TIMELINE UPDATE",
+        x: 0.5,
+        y: 0.34,
+        maxWidth: 0.8,
+        fontSize: 0.068,
+        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fill: "#f8fafc",
+        stroke: "#000000",
+        strokeWidth: 6,
+        uppercase: true,
+        align: "center",
+      },
+    ],
+  },
+  {
+    id: "three-way-triangle",
+    slug: "three-way-triangle",
+    name: "Pick Two (Triangle)",
+    description: "Classic three-constraint tradeoff card with original geometric styling.",
+    category: "choice",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["triangle", "choice", "tradeoff", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#09090b"/>
+  <polygon points="540,180 900,820 180,820" fill="#4f46e5" fill-opacity="0.14" stroke="#818cf8" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="540" cy="180" r="24" fill="#a5b4fc"/>
+  <circle cx="900" cy="820" r="24" fill="#a5b4fc"/>
+  <circle cx="180" cy="820" r="24" fill="#a5b4fc"/>
+  <text x="540" y="590" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="30" fill="#c7d2fe" letter-spacing="4">PICK TWO</text>
+</svg>`,
+    defaultLayers: [
+      {
+        id: "top",
+        text: "FAST",
+        x: 0.5,
+        y: 0.1,
+        maxWidth: 0.5,
+        fontSize: 0.06,
+        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fill: "#ffffff",
+        stroke: "#000000",
+        strokeWidth: 4,
+        uppercase: true,
+        align: "center",
+      },
+      {
+        id: "bottom-left",
+        text: "FREE",
+        x: 0.2,
+        y: 0.88,
+        maxWidth: 0.35,
+        fontSize: 0.06,
+        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fill: "#ffffff",
+        stroke: "#000000",
+        strokeWidth: 4,
+        uppercase: true,
+        align: "center",
+      },
+      {
+        id: "bottom-right",
+        text: "ZERO BUGS",
+        x: 0.8,
+        y: 0.88,
+        maxWidth: 0.35,
+        fontSize: 0.06,
+        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fill: "#ffffff",
+        stroke: "#000000",
+        strokeWidth: 4,
+        uppercase: true,
+        align: "center",
+      },
+    ],
+  },
 ];
 
 export function getTemplateById(id: string): Template | undefined {

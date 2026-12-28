@@ -16,6 +16,20 @@ export type ExportFormat = z.infer<typeof ExportFormatSchema>;
 export const TextAlignSchema = z.enum(["left", "center", "right"]);
 export type TextAlign = z.infer<typeof TextAlignSchema>;
 
+export const FONT_OPTIONS = [
+  { id: "impact", label: "Impact (Classic)", value: "Impact, 'Arial Black', sans-serif" },
+  { id: "inter", label: "Inter (Modern)", value: "'Inter', system-ui, sans-serif" },
+  { id: "serif", label: "Georgia (Editorial)", value: "Georgia, 'Times New Roman', serif" },
+  { id: "mono", label: "Mono (Terminal)", value: "ui-monospace, SFMono-Regular, Menlo, monospace" },
+] as const;
+
+export const ASPECT_PRESETS = [
+  { id: "1:1", label: "1:1 Square", width: 1080, height: 1080, hint: "IG Feed / Universal" },
+  { id: "4:5", label: "4:5 Portrait", width: 1080, height: 1350, hint: "IG Feed Optimal" },
+  { id: "9:16", label: "9:16 Vertical", width: 1080, height: 1920, hint: "Reels / Stories" },
+  { id: "16:9", label: "16:9 Wide", width: 1280, height: 720, hint: "X / Discord / YT" },
+] as const;
+
 export const TextLayerSchema = z.object({
   id: z.string().min(1),
   text: z.string().max(400),
@@ -53,7 +67,6 @@ export const TemplateSchema = z.object({
   license: LicenseTypeSchema,
   source: z.string(),
   tags: z.array(z.string()),
-  /** Data-URI or relative asset URL (all built-ins are original inline SVG data URIs) */
   artworkSvg: z.string(),
   defaultLayers: z.array(TextLayerSchema),
 });
@@ -66,7 +79,6 @@ export const MemeDocumentSchema = z.object({
   width: z.number().int().min(200).max(4096),
   height: z.number().int().min(200).max(4096),
   layers: z.array(TextLayerSchema).max(20),
-  /** Optional BYO background image data URL (client-side only for anonymous users) */
   customBackgroundDataUrl: z.string().optional(),
   altText: z.string().max(1000).optional(),
   captionMode: z
@@ -92,3 +104,34 @@ export const CaptionCheckResultSchema = z.object({
   flaggedTerms: z.array(z.string()),
 });
 export type CaptionCheckResult = z.infer<typeof CaptionCheckResultSchema>;
+
+export const AiGenerationKindSchema = z.enum([
+  "deterministic-caption",
+  "ai-caption",
+  "ai-image-draft",
+  "ai-image-hd",
+]);
+export type AiGenerationKind = z.infer<typeof AiGenerationKindSchema>;
+
+export const AiEstimateRequestSchema = z.object({
+  kind: AiGenerationKindSchema,
+  count: z.number().int().min(1).max(20).default(1),
+});
+
+export const AiEstimateResponseSchema = z.object({
+  kind: AiGenerationKindSchema,
+  count: z.number().int().positive(),
+  unitCostUsd: z.number().nonnegative(),
+  estimatedCostUsd: z.number().nonnegative(),
+  defaultCapUsd: z.number().nonnegative(),
+  requiresApproval: z.boolean(),
+  note: z.string(),
+});
+export type AiEstimateResponse = z.infer<typeof AiEstimateResponseSchema>;
+
+export const IgDryRunRequestSchema = z.object({
+  document: MemeDocumentSchema,
+  account: z.string().default("@unsolicited.lore.drops"),
+  altText: z.string().max(1000).default(""),
+  scheduledForIso: z.string().optional(),
+});

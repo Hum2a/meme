@@ -4,7 +4,9 @@ import {
   SCHEMA_VERSION,
   STARTER_TEMPLATES,
   buildAlgorithmLoreCaption,
+  buildInstagramDryRunPackage,
   checkCaptionSafety,
+  estimateAiCost,
 } from "./index";
 
 describe("@meme/shared", () => {
@@ -34,5 +36,34 @@ describe("@meme/shared", () => {
     );
     expect(safe.ok).toBe(true);
     expect(safe.flaggedTerms).toEqual([]);
+  });
+
+  it("enforces $0 default AI spend cap approval gate", () => {
+    const free = estimateAiCost("deterministic-caption");
+    expect(free.estimatedCostUsd).toBe(0);
+    expect(free.requiresApproval).toBe(false);
+
+    const paid = estimateAiCost("ai-image-draft", 2);
+    expect(paid.estimatedCostUsd).toBeGreaterThan(0);
+    expect(paid.requiresApproval).toBe(true);
+  });
+
+  it("validates Instagram dry-run packages and blocks unauthorised accounts", () => {
+    const tpl = STARTER_TEMPLATES[0];
+    const doc = MemeDocumentSchema.parse({
+      schemaVersion: SCHEMA_VERSION,
+      templateId: tpl.id,
+      width: 1080,
+      height: 1350,
+      layers: tpl.defaultLayers,
+      captionMode: "long-lore-drop",
+      captionText: buildAlgorithmLoreCaption(["SHIPPED IT", "ZERO DRAMA"], tpl.name),
+    });
+
+    const okPkg = buildInstagramDryRunPackage(doc, "@unsolicited.lore.drops", "Two lines of crisp meme text on a dark studio canvas.");
+    expect(okPkg.ok).toBe(true);
+
+    const badAccount = buildInstagramDryRunPackage(doc, "@some.other.account", "Valid alt text here.");
+    expect(badAccount.ok).toBe(false);
   });
 });
