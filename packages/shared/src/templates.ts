@@ -838,6 +838,54 @@ export const STARTER_TEMPLATES: Template[] = [
       { id: "right", text: "AI AGENTS", x: 0.76, y: 0.5, maxWidth: 0.25, fontSize: 0.042, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#fce7f3", stroke: "#000000", strokeWidth: 4, uppercase: true, align: "center" },
     ],
   },
+  {
+    id: "reaction-mascot",
+    slug: "reaction-mascot",
+    name: "Minimal Reaction Mascot",
+    description: "Original deadpan line-art face card (clean parody-safe alternative to rage/wojak stills).",
+    category: "classic",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["reaction", "deadpan", "mascot", "line-art", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#fafafa"/>
+  <circle cx="540" cy="540" r="245" fill="#ffffff" stroke="#0f172a" stroke-width="14"/>
+  <circle cx="455" cy="495" r="22" fill="#0f172a"/>
+  <circle cx="625" cy="495" r="22" fill="#0f172a"/>
+  <line x1="445" y1="620" x2="635" y2="620" stroke="#0f172a" stroke-width="14" stroke-linecap="round"/>
+</svg>`,
+    defaultLayers: [
+      { id: "setup", text: "WHEN THEY SAY 'JUST ONE QUICK CALL'", x: 0.5, y: 0.14, maxWidth: 0.86, fontSize: 0.048, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "caption", text: "IT HAS BEEN 58 MINUTES.", x: 0.5, y: 0.88, maxWidth: 0.86, fontSize: 0.052, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+    ],
+  },
+  {
+    id: "four-panel-comic",
+    slug: "four-panel-comic",
+    name: "4-Panel Comic Strip",
+    description: "Classic crisp four-panel slice-of-life comic grid with thick ink borders.",
+    category: "escalation",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["comic", "4-panel", "strip", "story", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#ffffff"/>
+  <rect x="44" y="44" width="474" height="474" fill="#f8fafc" stroke="#0f172a" stroke-width="12"/>
+  <rect x="562" y="44" width="474" height="474" fill="#f8fafc" stroke="#0f172a" stroke-width="12"/>
+  <rect x="44" y="562" width="474" height="474" fill="#f8fafc" stroke="#0f172a" stroke-width="12"/>
+  <rect x="562" y="562" width="474" height="474" fill="#fef3c7" stroke="#0f172a" stroke-width="12"/>
+</svg>`,
+    defaultLayers: [
+      { id: "p1", text: "Panel 1: Simple idea", x: 0.26, y: 0.26, maxWidth: 0.36, fontSize: 0.038, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p2", text: "Panel 2: Add one more button", x: 0.74, y: 0.26, maxWidth: 0.36, fontSize: 0.038, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p3", text: "Panel 3: Check the roadmap", x: 0.26, y: 0.74, maxWidth: 0.36, fontSize: 0.038, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "p4", text: "Panel 4: Ship it anyway", x: 0.74, y: 0.74, maxWidth: 0.36, fontSize: 0.038, fontFamily: "'Inter', system-ui, sans-serif", fill: "#78350f", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+    ],
+  },
 ];
 
 export function getTemplateById(id: string): Template | undefined {

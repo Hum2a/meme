@@ -12,10 +12,12 @@ All decisions below follow the recommended defaults from the Projects epic ([PRJ
 | 4 | PRJ-4293 | Primary database | **Cloudflare D1 (SQLite at edge)** | Neon Postgres, Turso | Adopted |
 | 5 | PRJ-4294 | ORM / query layer | **Drizzle ORM** | Kysely, raw SQL | Adopted |
 | 6 | PRJ-4295 | Object storage | **Cloudflare R2** (zero egress) | Workers KV, S3 | Adopted |
-| 7 | PRJ-4296 | Cache / config | **Workers KV** + Cache API for public templates | D1-only | Adopted |
-| 8 | PRJ-4297 | Async jobs | **Cloudflare Queues** (server render, IG queue) | Durable Object alarms, cron polling | Adopted |
-| 9 | PRJ-4299 | Rendering engine | **Client HTML5 Canvas** for instant anonymous export; **server Worker render** (planned) | Headless browser only | Adopted |
-| 10 | PRJ-4301 | Auth architecture | **Better Auth** (email/password + magic link + GitHub/Google OAuth, Discord later) + scoped API keys for agents | Clerk, API-key-only | Adopted (Humza) |
+| 7 | PRJ-4296 | Cache / config | **Cache API / HTTP immutable headers** on `/cdn/*` + D1-only config (no KV needed yet) | Workers KV from day 1 | Adopted |
+| 8 | PRJ-4297 | Async jobs | **Client Canvas + independent agent MCP polling**; `apps/render-worker` queue stub ready when needed | Durable Object alarms | Adopted |
+| 9 | PRJ-4298 | Durable Objects | **Deferred** — not needed for v1 stateless single Worker + D1/R2 | DO per meme room | Adopted |
+| 10 | PRJ-4299 | Rendering engine | **Client HTML5 Canvas** for instant anonymous export; **server Worker render** stubbed | Headless browser only | Adopted |
+| 11 | PRJ-4300 | Image transforms | **Client-side multi-ratio Canvas export** (1:1, 4:5, 9:16, 16:9) + pre-rendered R2 PNGs | Cloudflare Images paid add-on | Adopted |
+| 12 | PRJ-4301 | Auth architecture | **Edge-safe D1 sessions + salted PBKDF2-SHA256 email/password + scoped SHA-256 API keys** (OAuth/magic link optional later) | Clerk, API-key-only | Adopted (Humza) |
 | 11 | PRJ-4302 | Validation & contracts | **Zod** shared schemas in `packages/shared` (+ OpenAPI generation) | Manual TS interfaces | Adopted |
 | 12 | PRJ-4303 | Styling / UI system | **Tailwind CSS v4 + Radix/shadcn-style components + ReactBits accents + `@hum2a/playground` slot** | CSS modules, heavy UI kit | Adopted |
 | 13 | PRJ-4304 | Editor state | **Zustand** (with undo/redo history planned) | Redux Toolkit, Context-only | Adopted |
