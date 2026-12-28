@@ -109,3 +109,4 @@ export * from "./viral";
 export * from "./media-perf";
 export * from "./contests";
 export * from "./collab-templates";
+export * from "./fixtures";

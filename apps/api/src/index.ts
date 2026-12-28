@@ -15,6 +15,7 @@ import {
   MemeDocumentSchema,
   buildAlgorithmLoreCaption,
   buildInstagramDryRunPackage,
+  buildOEmbedResponse,
   checkCaptionSafety,
   estimateAiCost,
   generateEnhancedCaption,
@@ -70,8 +71,11 @@ import {
   isDisposableEmail,
 } from "./lib/abuse-guard";
 import { buildSecurityHeaders } from "./lib/security-headers";
+import { getCacheControlForPath } from "./lib/cache-headers";
+import { InMemoryTemplateRequestBoard } from "./lib/template-requests";
 
 const DEFAULT_SECURITY_HEADERS = buildSecurityHeaders({ reportOnly: true, enableHsts: true });
+export const templateRequests = new InMemoryTemplateRequestBoard();
 
 const ALLOWED_UPLOAD_MIME_TYPES = new Set([
   "image/png",
@@ -136,6 +140,9 @@ app.use("*", async (c, next) => {
   })(c, next);
   for (const [k, v] of Object.entries(DEFAULT_SECURITY_HEADERS)) {
     c.header(k, v);
+  }
+  if (!c.res.headers.has("cache-control")) {
+    c.header("cache-control", getCacheControlForPath(c.req.path, c.req.method));
   }
   return res;
 });
@@ -1431,6 +1438,90 @@ app.get("/api/v1/admin/audit", async (c) => {
   const limit = Number.isFinite(limitParam) ? limitParam : 50;
   const events = listAuditEvents(limit);
   return c.json({ ok: true, events, total: getAuditEventCount() });
+});
+
+// Standard oEmbed 1.0 endpoint for /m/:slug share URLs
+app.get("/api/v1/oembed", (c) => {
+  const rawUrl = c.req.query("url");
+  if (!rawUrl) return c.json({ error: "missing_url" }, 400);
+  const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(rawUrl);
+  } catch {
+    return c.json({ error: "invalid_url" }, 400);
+  }
+  const match = parsedUrl.pathname.match(/^\/m\/([a-zA-Z0-9_-]{1,80})$/);
+  if (!match) return c.json({ error: "unsupported_url" }, 404);
+  const slug = match[1];
+  const maxWidth = Number(c.req.query("maxwidth") ?? 0) || undefined;
+  const maxHeight = Number(c.req.query("maxheight") ?? 0) || undefined;
+  const payload = buildOEmbedResponse({
+    title: `Meme ${slug} — meme.humza.website`,
+    embedUrl: `${origin}/m/${encodeURIComponent(slug)}?embed=1`,
+    providerName: "meme.humza.website",
+    providerUrl: origin,
+    thumbnailUrl: `${origin}/cdn/memes/${encodeURIComponent(slug)}.png`,
+    width: 1080,
+    height: 1080,
+    maxWidth,
+    maxHeight,
+  });
+  return c.json(payload);
+});
+
+// Template Request & Vote Board
+app.get("/api/v1/template-requests", (c) => {
+  const category = c.req.query("category");
+  const statusParam = c.req.query("status");
+  const allowedStatuses = new Set(["open", "planned", "shipped", "declined"]);
+  const status = statusParam && allowedStatuses.has(statusParam)
+    ? (statusParam as "open" | "planned" | "shipped" | "declined")
+    : undefined;
+  const items = templateRequests.listRanked({ category, status });
+  return c.json({ ok: true, items, total: items.length });
+});
+
+app.post("/api/v1/template-requests", async (c) => {
+  const raw = await c.req.json().catch(() => null);
+  const schema = z.object({
+    title: z.string().min(2).max(120),
+    description: z.string().min(2).max(500),
+    category: z.string().min(2).max(40),
+    requestedBy: z.string().min(1).max(80).optional(),
+  });
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) {
+    return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
+  }
+  const auth = await resolveRequestAuth(
+    c.env?.DB,
+    c.req.header("cookie"),
+    c.req.header("authorization")
+  );
+  const record = templateRequests.submit({
+    title: parsed.data.title,
+    description: parsed.data.description,
+    category: parsed.data.category,
+    requestedBy: parsed.data.requestedBy ?? auth.user?.id ?? "anonymous",
+  });
+  return c.json({ ok: true, request: record }, 201);
+});
+
+app.post("/api/v1/template-requests/:id/vote", async (c) => {
+  const id = c.req.param("id");
+  const auth = await resolveRequestAuth(
+    c.env?.DB,
+    c.req.header("cookie"),
+    c.req.header("authorization")
+  );
+  const voterId = auth.user?.id ?? c.req.header("cf-connecting-ip") ?? "anonymous";
+  try {
+    const result = templateRequests.toggleVote(id, voterId);
+    return c.json({ ok: true, id, ...result });
+  } catch {
+    return c.json({ error: "request_not_found", id }, 404);
+  }
 });
 
 // Single-worker CDN route backed by R2 MEDIA binding
