@@ -33,3 +33,5 @@ export * from "./bubbles";
 export * from "./prompt-to-meme";
 export * from "./stickers";
 export * from "./media-trim";
+export * from "./shapes";
+export * from "./drawing";
