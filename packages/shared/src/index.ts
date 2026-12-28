@@ -17,3 +17,5 @@ export * from "./export-presets";
 export * from "./animation";
 export * from "./cross-post";
 export * from "./templates-pack-5";
+export * from "./rbac";
+export * from "./ig-formats";
