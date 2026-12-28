@@ -73,9 +73,15 @@ import {
 import { buildSecurityHeaders } from "./lib/security-headers";
 import { getCacheControlForPath } from "./lib/cache-headers";
 import { InMemoryTemplateRequestBoard } from "./lib/template-requests";
+import { TrustSafetyEngine } from "./lib/trust-safety";
+import {
+  sanitizeAnalyticsEvent,
+  shouldRecordEvent,
+} from "./lib/analytics-events";
 
 const DEFAULT_SECURITY_HEADERS = buildSecurityHeaders({ reportOnly: true, enableHsts: true });
 export const templateRequests = new InMemoryTemplateRequestBoard();
+export const trustSafety = new TrustSafetyEngine();
 
 const ALLOWED_UPLOAD_MIME_TYPES = new Set([
   "image/png",
@@ -1522,6 +1528,106 @@ app.post("/api/v1/template-requests/:id/vote", async (c) => {
   } catch {
     return c.json({ error: "request_not_found", id }, 404);
   }
+});
+
+// Trust & Safety Reports API
+app.post("/api/v1/moderation/reports", async (c) => {
+  const raw = await c.req.json().catch(() => null);
+  const schema = z.object({
+    targetType: z.enum(["meme", "comment", "profile", "collection"]),
+    targetId: z.string().min(1).max(120),
+    reason: z.enum([
+      "csam",
+      "self_harm",
+      "violence_threat",
+      "doxxing",
+      "hate_speech",
+      "harassment",
+      "copyright_dmca",
+      "explicit_nsfw",
+      "impersonation",
+      "scam_phishing",
+      "spam",
+      "other",
+    ]),
+    details: z.string().min(1).max(1000).optional(),
+    snapshotText: z.string().max(1000).optional(),
+  });
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) {
+    return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
+  }
+  const auth = await resolveRequestAuth(
+    c.env?.DB,
+    c.req.header("cookie"),
+    c.req.header("authorization")
+  );
+  const report = trustSafety.submitReport({
+    targetType: parsed.data.targetType,
+    targetId: parsed.data.targetId,
+    reporterId: auth.user?.id ?? "anonymous",
+    reason: parsed.data.reason,
+    details: parsed.data.details ?? parsed.data.reason,
+    snapshot: {
+      body: parsed.data.snapshotText,
+    },
+  });
+  return c.json({ ok: true, report }, 201);
+});
+
+app.get("/api/v1/moderation/reports", async (c) => {
+  const auth = await resolveRequestAuth(
+    c.env?.DB,
+    c.req.header("cookie"),
+    c.req.header("authorization")
+  );
+  if (!isAdminRequest(c, auth.user, auth.apiKeyScopes)) {
+    return c.json({ error: "forbidden" }, 403);
+  }
+  const reports = trustSafety.listOpenReports();
+  return c.json({ ok: true, reports, total: reports.length });
+});
+
+// Privacy-friendly consent-gated analytics intake (zero PII)
+app.post("/api/v1/analytics/events", async (c) => {
+  const dntHeader = c.req.header("dnt");
+  const gpcHeader = c.req.header("sec-gpc");
+  const raw = await c.req.json().catch(() => null);
+  if (!raw || typeof raw !== "object") {
+    return c.json({ error: "invalid_input" }, 400);
+  }
+  const payload = raw as {
+    consent?: {
+      analyticsOptIn?: boolean;
+      optOut?: boolean;
+      doNotTrack?: string | boolean | null;
+      globalPrivacyControl?: boolean;
+    };
+    type?: string;
+    sessionId?: string;
+    properties?: Record<string, unknown>;
+    timestamp?: string | number;
+  };
+  const allowed = shouldRecordEvent({
+    analyticsOptIn: payload.consent?.analyticsOptIn ?? false,
+    optOut: payload.consent?.optOut ?? false,
+    doNotTrack: payload.consent?.doNotTrack ?? dntHeader ?? null,
+    globalPrivacyControl:
+      payload.consent?.globalPrivacyControl ?? gpcHeader === "1",
+  });
+  if (!allowed) {
+    return c.json({ ok: true, recorded: false, reason: "consent_denied" }, 202);
+  }
+  const sanitized = sanitizeAnalyticsEvent({
+    type: payload.type ?? "",
+    sessionId: payload.sessionId ?? "",
+    properties: payload.properties,
+    timestamp: payload.timestamp,
+  });
+  if (!sanitized) {
+    return c.json({ error: "invalid_event" }, 400);
+  }
+  return c.json({ ok: true, recorded: true, event: sanitized }, 202);
 });
 
 // Single-worker CDN route backed by R2 MEDIA binding

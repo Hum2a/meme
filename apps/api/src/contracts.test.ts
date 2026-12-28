@@ -90,7 +90,7 @@ describe("API contract tests (PRJ-5205) & smoke flow (PRJ-5195)", () => {
       users: number;
       defaultAiSpendCapUsd: number;
     };
-    expect(stats.templates).toBe(52);
+    expect(stats.templates).toBe(56);
     expect(stats.mcpTools).toBe(17);
     expect(typeof stats.savedMemes).toBe("number");
     expect(typeof stats.users).toBe("number");
@@ -113,8 +113,8 @@ describe("API contract tests (PRJ-5205) & smoke flow (PRJ-5195)", () => {
       }>;
       total: number;
     };
-    expect(all.total).toBe(52);
-    expect(all.templates).toHaveLength(52);
+    expect(all.total).toBe(56);
+    expect(all.templates).toHaveLength(56);
     const sample = all.templates[0];
     expect(typeof sample.id).toBe("string");
     expect(typeof sample.slug).toBe("string");
