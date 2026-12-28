@@ -13,6 +13,8 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
+  ArrowDown,
+  ArrowUp,
   Bot,
   Check,
   Copy,
@@ -25,8 +27,10 @@ import {
   MessageSquareText,
   Plus,
   Redo2,
+  RotateCcw,
   Search,
   ShieldCheck,
+  Shuffle,
   Sparkles,
   Trash2,
   TriangleAlert,
@@ -98,7 +102,9 @@ export default function App() {
     updateLayer,
     addLayer,
     duplicateLayer,
+    moveLayer,
     removeLayer,
+    resetTemplate,
     selectLayer,
     setCustomBackground,
     setCaptionMode,
@@ -324,7 +330,7 @@ export default function App() {
               <div className="font-bold tracking-tight text-sm sm:text-base flex items-center gap-2 truncate">
                 meme.humza.website
                 <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
-                  v0.2
+                  v0.6
                 </span>
               </div>
               <p className="text-[11px] text-zinc-400 hidden sm:block truncate">
@@ -386,11 +392,23 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Template Rail */}
             <aside className="lg:col-span-3 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                   Templates ({STARTER_TEMPLATES.length})
                 </h2>
-                <span className="text-[10px] font-mono text-emerald-400">Original</span>
+                <button
+                  onClick={() => {
+                    const others = STARTER_TEMPLATES.filter((t) => t.id !== templateId);
+                    const pick = others[Math.floor(Math.random() * others.length)] ?? STARTER_TEMPLATES[0];
+                    selectTemplate(pick.id);
+                    flash(`Surprise template: ${pick.name}`);
+                  }}
+                  className="text-[10px] font-mono text-indigo-300 hover:text-indigo-200 flex items-center gap-1 cursor-pointer"
+                  title="Pick a random template"
+                >
+                  <Shuffle className="h-3 w-3" />
+                  Surprise
+                </button>
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-1 gap-2 max-h-[500px] overflow-y-auto pr-1">
                 {STARTER_TEMPLATES.map((tpl) => {
@@ -771,7 +789,23 @@ export default function App() {
                         CAPS
                       </label>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        title="Send layer backward"
+                        onClick={() => moveLayer(selectedLayer.id, "down")}
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        title="Bring layer forward"
+                        onClick={() => moveLayer(selectedLayer.id, "up")}
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </Button>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -779,6 +813,14 @@ export default function App() {
                         onClick={() => duplicateLayer(selectedLayer.id)}
                       >
                         <Copy className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        title="Reset template"
+                        onClick={() => { resetTemplate(); flash("Template reset"); }}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
                       </Button>
                       {layers.length > 1 && (
                         <Button

@@ -12,11 +12,11 @@ describe("@meme/api", () => {
     expect(json.architecture).toBe("single-worker");
   });
 
-  it("lists all 16 original starter templates on /api/v1/templates", async () => {
+  it("lists all 20 original starter templates on /api/v1/templates", async () => {
     const res = await app.request("/api/v1/templates");
     expect(res.status).toBe(200);
     const json = (await res.json()) as { templates: Array<{ id: string }>; total: number };
-    expect(json.total).toBe(16);
+    expect(json.total).toBe(20);
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
   });
 
@@ -24,9 +24,25 @@ describe("@meme/api", () => {
     const res = await app.request("/api/v1/stats");
     expect(res.status).toBe(200);
     const json = (await res.json()) as { templates: number; mcpTools: number; defaultAiSpendCapUsd: number };
-    expect(json.templates).toBe(16);
+    expect(json.templates).toBe(20);
     expect(json.mcpTools).toBe(8);
     expect(json.defaultAiSpendCapUsd).toBe(0);
+  });
+
+  it("serves robots.txt, sitemap.xml and MCP initialize", async () => {
+    expect((await app.request("/robots.txt")).status).toBe(200);
+    const sm = await app.request("/sitemap.xml");
+    expect(sm.status).toBe(200);
+    expect(await sm.text()).toContain("urlset");
+
+    const init = await app.request("/api/v1/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 99, method: "initialize" }),
+    });
+    expect(init.status).toBe(200);
+    const initJson = (await init.json()) as { result: { serverInfo: { name: string } } };
+    expect(initJson.result.serverInfo.name).toBe("meme.humza.website");
   });
 
   it("serves OpenAPI 3.1 spec and llms.txt discovery files", async () => {

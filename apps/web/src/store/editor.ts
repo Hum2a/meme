@@ -32,7 +32,9 @@ interface EditorState {
   updateLayer: (id: string, patch: Partial<TextLayer>, recordHistory?: boolean) => void;
   addLayer: () => void;
   duplicateLayer: (id: string) => void;
+  moveLayer: (id: string, dir: "up" | "down") => void;
   removeLayer: (id: string) => void;
+  resetTemplate: () => void;
   selectLayer: (id: string | null) => void;
   setCustomBackground: (dataUrl?: string) => void;
   setCaptionMode: (mode: "short" | "long-lore-drop") => void;
@@ -164,6 +166,35 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       future: [],
       layers: [...state.layers, copy],
       selectedLayerId: newId,
+    });
+  },
+
+  moveLayer: (id, dir) => {
+    const state = get();
+    const idx = state.layers.findIndex((l) => l.id === id);
+    if (idx === -1) return;
+    const swapIdx = dir === "up" ? idx + 1 : idx - 1;
+    if (swapIdx < 0 || swapIdx >= state.layers.length) return;
+    const next = [...state.layers];
+    [next[idx], next[swapIdx]] = [next[swapIdx], next[idx]];
+    set({
+      history: [...state.history.slice(-24), snapshotOf(state)],
+      future: [],
+      layers: next,
+    });
+  },
+
+  resetTemplate: () => {
+    const state = get();
+    const tpl = STARTER_TEMPLATES.find((t) => t.id === state.templateId) ?? STARTER_TEMPLATES[0];
+    set({
+      history: [...state.history.slice(-24), snapshotOf(state)],
+      future: [],
+      width: tpl.width,
+      height: tpl.height,
+      layers: structuredClone(tpl.defaultLayers),
+      selectedLayerId: tpl.defaultLayers[0]?.id ?? null,
+      customBackgroundDataUrl: undefined,
     });
   },
 

@@ -733,6 +733,111 @@ export const STARTER_TEMPLATES: Template[] = [
       { id: "bottom", text: "ALWAYS HAS BEEN.", x: 0.5, y: 0.88, maxWidth: 0.88, fontSize: 0.06, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#bae6fd", stroke: "#000000", strokeWidth: 6, uppercase: true, align: "center" },
     ],
   },
+  {
+    id: "lore-iceberg",
+    slug: "lore-iceberg",
+    name: "Lore Iceberg (4 Tiers)",
+    description: "Four-tier depth chart tailored for @unsolicited.lore.drops deep dives.",
+    category: "escalation",
+    width: 1080,
+    height: 1350,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["iceberg", "lore", "tiers", "instagram", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350">
+  <rect x="0" y="0" width="1080" height="290" fill="#bae6fd"/>
+  <rect x="0" y="290" width="1080" height="330" fill="#0284c7"/>
+  <rect x="0" y="620" width="1080" height="350" fill="#1e3a8a"/>
+  <rect x="0" y="970" width="1080" height="380" fill="#020617"/>
+  <polygon points="540,90 710,290 370,290" fill="#f8fafc" fill-opacity="0.85"/>
+  <polygon points="370,290 710,290 830,620 260,620" fill="#e0f2fe" fill-opacity="0.3"/>
+  <polygon points="260,620 830,620 750,970 330,970" fill="#93c5fd" fill-opacity="0.2"/>
+  <polygon points="330,970 750,970 590,1260 470,1260" fill="#38bdf8" fill-opacity="0.14"/>
+  <line x1="0" y1="290" x2="1080" y2="290" stroke="#0ea5e9" stroke-width="5"/>
+  <line x1="0" y1="620" x2="1080" y2="620" stroke="#60a5fa" stroke-opacity="0.5" stroke-width="3" stroke-dasharray="14 10"/>
+  <line x1="0" y1="970" x2="1080" y2="970" stroke="#818cf8" fill-opacity="0.5" stroke-width="3" stroke-dasharray="14 10"/>
+</svg>`,
+    defaultLayers: [
+      { id: "t1", text: "Public README", x: 0.5, y: 0.14, maxWidth: 0.78, fontSize: 0.04, fontFamily: "'Inter', system-ui, sans-serif", fill: "#0f172a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "t2", text: "Hidden keyboard shortcuts", x: 0.5, y: 0.34, maxWidth: 0.78, fontSize: 0.04, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f0f9ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "t3", text: "2 AM architecture rewrites", x: 0.5, y: 0.59, maxWidth: 0.78, fontSize: 0.04, fontFamily: "'Inter', system-ui, sans-serif", fill: "#dbeafe", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "t4", text: "The 1,220-ticket master epic", x: 0.5, y: 0.85, maxWidth: 0.78, fontSize: 0.04, fontFamily: "'Inter', system-ui, sans-serif", fill: "#e0e7ff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+    ],
+  },
+  {
+    id: "tier-list",
+    slug: "tier-list",
+    name: "Tier List (S / A / B / C)",
+    description: "Clean dark-studio ranking board ready for instant hot takes.",
+    category: "comparison",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["tier", "ranking", "list", "chart", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#09090b"/>
+  <rect x="40" y="130" width="160" height="205" rx="16" fill="#ef4444"/><text x="120" y="255" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="78" fill="#fff">S</text>
+  <rect x="220" y="130" width="820" height="205" rx="16" fill="#18181b" stroke="#27272a" stroke-width="3"/>
+  <rect x="40" y="355" width="160" height="205" rx="16" fill="#f97316"/><text x="120" y="480" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="78" fill="#fff">A</text>
+  <rect x="220" y="355" width="820" height="205" rx="16" fill="#18181b" stroke="#27272a" stroke-width="3"/>
+  <rect x="40" y="580" width="160" height="205" rx="16" fill="#eab308"/><text x="120" y="705" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="78" fill="#18181b">B</text>
+  <rect x="220" y="580" width="820" height="205" rx="16" fill="#18181b" stroke="#27272a" stroke-width="3"/>
+  <rect x="40" y="805" width="160" height="205" rx="16" fill="#22c55e"/><text x="120" y="930" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="78" fill="#052e16">C</text>
+  <rect x="220" y="805" width="820" height="205" rx="16" fill="#18181b" stroke="#27272a" stroke-width="3"/>
+</svg>`,
+    defaultLayers: [
+      { id: "title", text: "OFFICIAL TIER LIST", x: 0.5, y: 0.065, maxWidth: 0.86, fontSize: 0.044, fontFamily: "ui-monospace, monospace", fill: "#e4e4e7", stroke: "#000000", strokeWidth: 0, uppercase: true, align: "center" },
+      { id: "s", text: "Zero-watermark PNG exports", x: 0.58, y: 0.215, maxWidth: 0.68, fontSize: 0.042, fontFamily: "'Inter', system-ui, sans-serif", fill: "#fecaca", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "a", text: "Single Cloudflare Worker", x: 0.58, y: 0.425, maxWidth: 0.68, fontSize: 0.042, fontFamily: "'Inter', system-ui, sans-serif", fill: "#fed7aa", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "b", text: "Dark-mode toggles", x: 0.58, y: 0.635, maxWidth: 0.68, fontSize: 0.042, fontFamily: "'Inter', system-ui, sans-serif", fill: "#fef08a", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+      { id: "c", text: "Mandatory login walls", x: 0.58, y: 0.84, maxWidth: 0.68, fontSize: 0.042, fontFamily: "'Inter', system-ui, sans-serif", fill: "#bbf7d0", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "center" },
+    ],
+  },
+  {
+    id: "chat-exchange",
+    slug: "chat-exchange",
+    name: "Group Chat Exchange",
+    description: "Clean dark-mode two-message DM parody with zero copied app branding.",
+    category: "classic",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["chat", "dm", "text", "relatable", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#09090b"/>
+  <rect x="64" y="160" width="700" height="270" rx="44" fill="#27272a"/>
+  <rect x="316" y="540" width="700" height="270" rx="44" fill="#4f46e5"/>
+  <text x="540" y="960" text-anchor="middle" font-family="ui-monospace, monospace" font-size="24" fill="#71717a" letter-spacing="3">GROUP CHAT ARCHIVE</text>
+</svg>`,
+    defaultLayers: [
+      { id: "m1", text: "Did you actually finish the feature?", x: 0.38, y: 0.275, maxWidth: 0.56, fontSize: 0.044, fontFamily: "'Inter', system-ui, sans-serif", fill: "#f4f4f5", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "left" },
+      { id: "m2", text: "It is deployed, green, and I am scared to touch it", x: 0.61, y: 0.625, maxWidth: 0.56, fontSize: 0.042, fontFamily: "'Inter', system-ui, sans-serif", fill: "#ffffff", stroke: "#000000", strokeWidth: 0, uppercase: false, align: "right" },
+    ],
+  },
+  {
+    id: "venn-overlap",
+    slug: "venn-overlap",
+    name: "Venn Diagram Overlap",
+    description: "Minimal glowing two-circle intersection diagram for clever comparisons.",
+    category: "comparison",
+    width: 1080,
+    height: 1080,
+    license: "original",
+    source: "meme.humza.website original SVG",
+    tags: ["venn", "diagram", "overlap", "comparison", "original"],
+    artworkSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#09090b"/>
+  <circle cx="380" cy="540" r="290" fill="#6366f1" fill-opacity="0.32" stroke="#818cf8" stroke-width="5"/>
+  <circle cx="700" cy="540" r="290" fill="#ec4899" fill-opacity="0.32" stroke="#f472b6" stroke-width="5"/>
+</svg>`,
+    defaultLayers: [
+      { id: "left", text: "HUMANS", x: 0.24, y: 0.5, maxWidth: 0.25, fontSize: 0.042, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#e0e7ff", stroke: "#000000", strokeWidth: 4, uppercase: true, align: "center" },
+      { id: "center", text: "MEMES", x: 0.5, y: 0.5, maxWidth: 0.2, fontSize: 0.046, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#ffffff", stroke: "#000000", strokeWidth: 5, uppercase: true, align: "center" },
+      { id: "right", text: "AI AGENTS", x: 0.76, y: 0.5, maxWidth: 0.25, fontSize: 0.042, fontFamily: "Impact, 'Arial Black', sans-serif", fill: "#fce7f3", stroke: "#000000", strokeWidth: 4, uppercase: true, align: "center" },
+    ],
+  },
 ];
 
 export function getTemplateById(id: string): Template | undefined {
