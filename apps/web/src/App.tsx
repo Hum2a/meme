@@ -64,18 +64,19 @@ import { ImageToolsPanel } from "./components/ImageToolsPanel";
 import { TextPowerUpsPanel } from "./components/TextPowerUpsPanel";
 import { MobileToolbar } from "./components/MobileToolbar";
 import { AdminTab } from "./components/AdminTab";
+import { DesignShowcaseTab } from "./components/DesignShowcaseTab";
 import { FeedbackWidget } from "./components/FeedbackWidget";
 import { ErrorBoundary, OfflineBanner } from "./components/ErrorBoundary";
 import { Button } from "./components/ui/button";
 import { exportCanvasToBlob } from "./lib/canvas-renderer";
 import { cn } from "./lib/utils";
 
-type TabId = "editor" | "templates" | "gallery" | "captions" | "agent" | "admin";
+type TabId = "editor" | "templates" | "gallery" | "captions" | "agent" | "admin" | "design";
 
 const MCP_TOOLS_PREVIEW = [
   {
     name: "list_templates",
-    desc: "List all 8 original/CC0 meme templates with normalized text-layer slots.",
+    desc: "List all 52 original/CC0 meme templates with normalized text-layer slots.",
   },
   {
     name: "validate_meme_document",
@@ -465,6 +466,7 @@ export default function App() {
                   { id: "captions", label: "Lore Mode", icon: MessageSquareText },
                   { id: "agent", label: "Agent / MCP", icon: Bot },
                   { id: "admin", label: "Admin", icon: ShieldCheck },
+                  { id: "design", label: "Design", icon: Sparkles },
                 ] as const
               ).map(({ id, label, icon: Icon }) => (
                 <button
@@ -1635,6 +1637,7 @@ export default function App() {
         )}
 
         {activeTab === "admin" && <AdminTab />}
+        {activeTab === "design" && <DesignShowcaseTab />}
       </main>
 
       <MobileToolbar
