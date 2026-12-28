@@ -38,8 +38,8 @@ export const BiasLensBriefSchema = z
     suggestedHook: z.string().max(300).optional(),
     hook: z.string().max(300).optional(),
     angle: z.string().max(500).optional(),
-    risk: z.number().optional(),
-    memeability: z.number().optional(),
+    risk: z.union([z.number(), z.object({}).passthrough()]).optional(),
+    memeability: z.union([z.number(), z.object({}).passthrough()]).optional(),
   })
   .passthrough();
 export type BiasLensBrief = z.infer<typeof BiasLensBriefSchema>;
