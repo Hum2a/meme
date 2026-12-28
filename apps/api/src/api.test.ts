@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { app } from "./index";
+import { hashPassword, verifyPassword } from "./lib/auth";
 
 describe("@meme/api", () => {
   it("responds ok on /api/v1/health with single-worker metadata", async () => {
@@ -46,18 +47,22 @@ describe("@meme/api", () => {
     expect(json.error).toBe("approval_required");
   });
 
-  it("advertises signed-off auth providers including email/password", async () => {
+  it("reports auth config with anonymous free use", async () => {
     const res = await app.request("/api/v1/auth/config");
     expect(res.status).toBe(200);
     const json = (await res.json()) as {
       anonymousCreation: boolean;
-      methods: { emailPassword: boolean; magicLink: boolean; oauth: string[] };
+      anonymousExport: boolean;
     };
     expect(json.anonymousCreation).toBe(true);
-    expect(json.methods.emailPassword).toBe(true);
-    expect(json.methods.magicLink).toBe(true);
-    expect(json.methods.oauth).toContain("github");
-    expect(json.methods.oauth).toContain("google");
+    expect(json.anonymousExport).toBe(true);
+  });
+
+  it("hashes and verifies passwords with salted PBKDF2-SHA256", async () => {
+    const hash = await hashPassword("correct horse battery staple");
+    expect(hash.startsWith("pbkdf2_sha256$")).toBe(true);
+    expect(await verifyPassword("correct horse battery staple", hash)).toBe(true);
+    expect(await verifyPassword("wrong password", hash)).toBe(false);
   });
 
   it("serves real JSON-RPC 2.0 MCP tools/list and tools/call", async () => {

@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { z } from "zod";
 import {
   AiEstimateRequestSchema,
   AiGenerationKindSchema,
@@ -14,6 +15,19 @@ import {
   estimateAiCost,
   getTemplateById,
 } from "@meme/shared";
+import {
+  buildSessionCookie,
+  clearSessionCookie,
+  generateSlug,
+  getSessionUser,
+  hashPassword,
+  parseCookie,
+  randomToken,
+  sessionExpiryUnix,
+  sha256Hex,
+  SESSION_COOKIE_NAME,
+  verifyPassword,
+} from "./lib/auth";
 
 type Bindings = {
   ENVIRONMENT?: string;
@@ -27,12 +41,29 @@ type Bindings = {
 export const app = new Hono<{ Bindings: Bindings }>();
 
 app.use("*", async (c, next) => {
-  const origin = c.env?.CORS_ORIGIN || "*";
+  const origin = c.env?.CORS_ORIGIN || c.req.header("origin") || "*";
   return cors({
     origin,
-    allowMethods: ["GET", "POST", "OPTIONS"],
+    credentials: true,
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
   })(c, next);
+});
+
+const RegisterSchema = z.object({
+  email: z.string().email().max(200),
+  password: z.string().min(8).max(200),
+  name: z.string().min(1).max(80).optional(),
+});
+
+const LoginSchema = z.object({
+  email: z.string().email().max(200),
+  password: z.string().min(1).max(200),
+});
+
+const CreateApiKeySchema = z.object({
+  name: z.string().min(1).max(80).default("Agent MCP Key"),
+  scopes: z.array(z.string()).default(["templates:read", "memes:read", "memes:write", "mcp:call"]),
 });
 
 const MCP_TOOLS = [
@@ -42,6 +73,31 @@ const MCP_TOOLS = [
     inputSchema: {
       type: "object",
       properties: { category: { type: "string" } },
+    },
+  },
+  {
+    name: "create_meme",
+    description: "Validate and persist a MemeDocument to D1 so humans and IG posting agents can fetch it by slug.",
+    inputSchema: {
+      type: "object",
+      required: ["schemaVersion", "templateId", "width", "height", "layers"],
+    },
+  },
+  {
+    name: "get_meme",
+    description: "Fetch a saved meme by slug including its MemeDocument JSON, CDN image URL, caption, and @unsolicited.lore.drops dry-run checklist for Buffer/Instagram upload.",
+    inputSchema: {
+      type: "object",
+      required: ["slug"],
+      properties: { slug: { type: "string" } },
+    },
+  },
+  {
+    name: "list_memes",
+    description: "List recent saved memes so posting agents can pick posts for Instagram upload.",
+    inputSchema: {
+      type: "object",
+      properties: { limit: { type: "number" } },
     },
   },
   {
@@ -91,6 +147,35 @@ const MCP_TOOLS = [
   },
 ];
 
+async function ensureStarterTemplatesInDb(db: D1Database, templateId: string) {
+  const tpl = getTemplateById(templateId);
+  if (!tpl) return;
+  const now = Math.floor(Date.now() / 1000);
+  await db
+    .prepare(
+      `INSERT OR IGNORE INTO templates (id, slug, name, description, category, width, height, license, source, asset_key, default_layers_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`
+    )
+    .bind(
+      tpl.id,
+      tpl.slug,
+      tpl.name,
+      tpl.description,
+      tpl.category,
+      tpl.width,
+      tpl.height,
+      tpl.license,
+      tpl.source,
+      JSON.stringify(tpl.defaultLayers),
+      now
+    )
+    .run();
+}
+
+function isHttpsRequest(url: string): boolean {
+  return url.startsWith("https://");
+}
+
 app.get("/api/v1/health", (c) => {
   return c.json({
     ok: true,
@@ -112,15 +197,222 @@ app.get("/api/v1/auth/config", (c) => {
     anonymousCreation: true,
     anonymousExport: true,
     methods: {
-      emailPassword: true,
-      magicLink: true,
-      oauth: ["github", "google"],
-      plannedOauth: ["discord"],
+      emailPassword: Boolean(c.env?.DB),
+      magicLink: false,
+      oauth: [],
+      plannedOauth: ["github", "google", "discord"],
     },
-    apiKeysForAgents: true,
-    status: "schema_ready_awaiting_d1_and_secrets",
+    apiKeysForAgents: Boolean(c.env?.DB),
+    status: c.env?.DB ? "email_password_and_api_keys_live" : "awaiting_d1_binding",
   });
 });
+
+// --- Auth Routes (Email/Password + HttpOnly D1 Sessions + Scoped Agent API Keys) ---
+
+app.post("/api/v1/auth/register", async (c) => {
+  const db = c.env?.DB;
+  if (!db) return c.json({ error: "db_not_configured" }, 503);
+
+  const raw = await c.req.json().catch(() => null);
+  const parsed = RegisterSchema.safeParse(raw);
+  if (!parsed.success) {
+    return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
+  }
+
+  const email = parsed.data.email.trim().toLowerCase();
+  const existing = await db.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
+  if (existing) {
+    return c.json({ error: "email_already_registered" }, 409);
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const userId = `usr_${randomToken(12)}`;
+  const accountId = `acc_${randomToken(12)}`;
+  const sessionId = `ses_${randomToken(12)}`;
+  const sessionToken = randomToken(32);
+  const passwordHash = await hashPassword(parsed.data.password);
+  const name = parsed.data.name?.trim() || email.split("@")[0];
+
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO users (id, email, email_verified, name, username, role, created_at, updated_at)
+         VALUES (?, ?, 0, ?, NULL, 'registered', ?, ?)`
+      )
+      .bind(userId, email, name, now, now),
+    db
+      .prepare(
+        `INSERT INTO accounts (id, user_id, provider_id, account_id, password_hash, access_token_enc, refresh_token_enc, created_at)
+         VALUES (?, ?, 'credential', ?, ?, NULL, NULL, ?)`
+      )
+      .bind(accountId, userId, email, passwordHash, now),
+    db
+      .prepare(
+        `INSERT INTO sessions (id, user_id, token, expires_at, ip_address, user_agent, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        sessionId,
+        userId,
+        sessionToken,
+        sessionExpiryUnix(),
+        c.req.header("cf-connecting-ip") ?? null,
+        c.req.header("user-agent") ?? null,
+        now
+      ),
+  ]);
+
+  c.header("Set-Cookie", buildSessionCookie(sessionToken, isHttpsRequest(c.req.url)));
+  return c.json(
+    { ok: true, user: { id: userId, email, name, username: null, role: "registered" } },
+    201
+  );
+});
+
+app.post("/api/v1/auth/login", async (c) => {
+  const db = c.env?.DB;
+  if (!db) return c.json({ error: "db_not_configured" }, 503);
+
+  const raw = await c.req.json().catch(() => null);
+  const parsed = LoginSchema.safeParse(raw);
+  if (!parsed.success) {
+    return c.json({ error: "invalid_input" }, 400);
+  }
+
+  const email = parsed.data.email.trim().toLowerCase();
+  const row = await db
+    .prepare(
+      `SELECT u.id, u.email, u.name, u.username, u.role, a.password_hash
+       FROM users u
+       JOIN accounts a ON a.user_id = u.id AND a.provider_id = 'credential'
+       WHERE u.email = ?`
+    )
+    .bind(email)
+    .first<{
+      id: string;
+      email: string;
+      name: string | null;
+      username: string | null;
+      role: string;
+      password_hash: string | null;
+    }>();
+
+  if (!row || !row.password_hash || !(await verifyPassword(parsed.data.password, row.password_hash))) {
+    return c.json({ error: "invalid_credentials" }, 401);
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const sessionId = `ses_${randomToken(12)}`;
+  const sessionToken = randomToken(32);
+
+  await db
+    .prepare(
+      `INSERT INTO sessions (id, user_id, token, expires_at, ip_address, user_agent, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      sessionId,
+      row.id,
+      sessionToken,
+      sessionExpiryUnix(),
+      c.req.header("cf-connecting-ip") ?? null,
+      c.req.header("user-agent") ?? null,
+      now
+    )
+    .run();
+
+  c.header("Set-Cookie", buildSessionCookie(sessionToken, isHttpsRequest(c.req.url)));
+  return c.json({
+    ok: true,
+    user: { id: row.id, email: row.email, name: row.name, username: row.username, role: row.role },
+  });
+});
+
+app.post("/api/v1/auth/logout", async (c) => {
+  const db = c.env?.DB;
+  const token = parseCookie(c.req.header("cookie"), SESSION_COOKIE_NAME);
+  if (db && token) {
+    await db.prepare(`DELETE FROM sessions WHERE token = ?`).bind(token).run();
+  }
+  c.header("Set-Cookie", clearSessionCookie(isHttpsRequest(c.req.url)));
+  return c.json({ ok: true });
+});
+
+app.get("/api/v1/auth/me", async (c) => {
+  const user = await getSessionUser(c.env?.DB, c.req.header("cookie"), c.req.header("authorization"));
+  return c.json({ authenticated: Boolean(user), user });
+});
+
+app.get("/api/v1/auth/api-keys", async (c) => {
+  const db = c.env?.DB;
+  const user = await getSessionUser(db, c.req.header("cookie"), c.req.header("authorization"));
+  if (!db || !user) return c.json({ error: "unauthorized" }, 401);
+
+  const { results } = await db
+    .prepare(`SELECT id, name, scopes_json, last_used_at, created_at FROM api_keys WHERE user_id = ? ORDER BY created_at DESC`)
+    .bind(user.id)
+    .all();
+
+  return c.json({
+    keys: (results ?? []).map((k) => ({
+      id: k.id,
+      name: k.name,
+      scopes: JSON.parse(String(k.scopes_json || "[]")),
+      lastUsedAt: k.last_used_at ?? null,
+      createdAt: k.created_at,
+    })),
+  });
+});
+
+app.post("/api/v1/auth/api-keys", async (c) => {
+  const db = c.env?.DB;
+  const user = await getSessionUser(db, c.req.header("cookie"), c.req.header("authorization"));
+  if (!db || !user) return c.json({ error: "unauthorized" }, 401);
+
+  const raw = await c.req.json().catch(() => ({}));
+  const parsed = CreateApiKeySchema.safeParse(raw);
+  if (!parsed.success) return c.json({ error: "invalid_input" }, 400);
+
+  const id = `key_${randomToken(8)}`;
+  const rawKey = `meme_${randomToken(24)}`;
+  const keyHash = await sha256Hex(rawKey);
+  const now = Math.floor(Date.now() / 1000);
+
+  await db
+    .prepare(
+      `INSERT INTO api_keys (id, user_id, name, key_hash, scopes_json, expires_at, last_used_at, created_at)
+       VALUES (?, ?, ?, ?, ?, NULL, NULL, ?)`
+    )
+    .bind(id, user.id, parsed.data.name, keyHash, JSON.stringify(parsed.data.scopes), now)
+    .run();
+
+  // Raw key is returned ONCE at creation time and never stored in plaintext.
+  return c.json(
+    {
+      ok: true,
+      id,
+      name: parsed.data.name,
+      apiKey: rawKey,
+      scopes: parsed.data.scopes,
+      warning: "Copy this key now — it is hashed in D1 and cannot be shown again.",
+    },
+    201
+  );
+});
+
+app.delete("/api/v1/auth/api-keys/:id", async (c) => {
+  const db = c.env?.DB;
+  const user = await getSessionUser(db, c.req.header("cookie"), c.req.header("authorization"));
+  if (!db || !user) return c.json({ error: "unauthorized" }, 401);
+
+  await db
+    .prepare(`DELETE FROM api_keys WHERE id = ? AND user_id = ?`)
+    .bind(c.req.param("id"), user.id)
+    .run();
+  return c.json({ ok: true });
+});
+
+// --- Templates ---
 
 app.get("/api/v1/templates", (c) => {
   const category = c.req.query("category");
@@ -135,6 +427,8 @@ app.get("/api/v1/templates/:id", (c) => {
   if (!tpl) return c.json({ error: "template_not_found" }, 404);
   return c.json({ template: tpl });
 });
+
+// --- Memes (D1 persistence + R2 image CDN) ---
 
 app.post("/api/v1/memes/validate", async (c) => {
   const raw = await c.req.json().catch(() => null);
@@ -152,40 +446,154 @@ app.post("/api/v1/memes/validate", async (c) => {
   return c.json({ ok: true, document: parsed.data });
 });
 
-app.post("/api/v1/captions/check", async (c) => {
+app.post("/api/v1/memes", async (c) => {
+  const db = c.env?.DB;
+  if (!db) return c.json({ error: "db_not_configured" }, 503);
+
   const raw = await c.req.json().catch(() => null);
-  const parsed = CaptionCheckRequestSchema.safeParse(raw);
+  const parsed = MemeDocumentSchema.safeParse(raw);
   if (!parsed.success) {
     return c.json({ ok: false, issues: parsed.error.issues }, 400);
   }
+
+  const user = await getSessionUser(db, c.req.header("cookie"), c.req.header("authorization"));
+  await ensureStarterTemplatesInDb(db, parsed.data.templateId);
+
+  const id = `mem_${randomToken(10)}`;
+  const slug = generateSlug(parsed.data.templateId.slice(0, 12));
+  const now = Math.floor(Date.now() / 1000);
+  const cleanDoc = { ...parsed.data, customBackgroundDataUrl: undefined, id };
+
+  await db
+    .prepare(
+      `INSERT INTO memes (id, slug, template_id, owner_user_id, document_json, caption_mode, caption_text, visibility, created_by, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'unlisted', ?, ?, ?)`
+    )
+    .bind(
+      id,
+      slug,
+      parsed.data.templateId,
+      user?.id ?? null,
+      JSON.stringify(cleanDoc),
+      parsed.data.captionMode,
+      parsed.data.captionText ?? null,
+      user?.role === "agent" ? "agent" : parsed.data.createdBy,
+      now,
+      now
+    )
+    .run();
+
+  const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
   return c.json(
-    checkCaptionSafety(parsed.data.caption, parsed.data.account, parsed.data.mode)
+    {
+      ok: true,
+      id,
+      slug,
+      url: `${origin}/m/${slug}`,
+      apiUrl: `${origin}/api/v1/memes/${slug}`,
+      imageUploadUrl: `${origin}/api/v1/memes/${slug}/image`,
+      imageCdnUrl: `${origin}/cdn/memes/${slug}.png`,
+      document: cleanDoc,
+    },
+    201
   );
 });
 
+app.get("/api/v1/memes", async (c) => {
+  const db = c.env?.DB;
+  if (!db) return c.json({ error: "db_not_configured" }, 503);
+  const limit = Math.min(50, Math.max(1, Number(c.req.query("limit") ?? 20)));
+  const { results } = await db
+    .prepare(
+      `SELECT id, slug, template_id, caption_mode, caption_text, created_by, created_at
+       FROM memes ORDER BY created_at DESC LIMIT ?`
+    )
+    .bind(limit)
+    .all();
+
+  const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
+  return c.json({
+    memes: (results ?? []).map((m) => ({
+      id: m.id,
+      slug: m.slug,
+      templateId: m.template_id,
+      captionMode: m.caption_mode,
+      captionText: m.caption_text,
+      createdBy: m.created_by,
+      createdAt: m.created_at,
+      imageCdnUrl: `${origin}/cdn/memes/${m.slug}.png`,
+    })),
+    total: results?.length ?? 0,
+  });
+});
+
+app.get("/api/v1/memes/:slug", async (c) => {
+  const db = c.env?.DB;
+  if (!db) return c.json({ error: "db_not_configured" }, 503);
+  const slug = c.req.param("slug");
+  const row = await db
+    .prepare(`SELECT * FROM memes WHERE slug = ? OR id = ?`)
+    .bind(slug, slug)
+    .first<Record<string, unknown>>();
+  if (!row) return c.json({ error: "meme_not_found" }, 404);
+
+  const doc = JSON.parse(String(row.document_json));
+  const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
+  const imageCdnUrl = `${origin}/cdn/memes/${row.slug}.png`;
+  const hasImage = c.env?.MEDIA ? Boolean(await c.env.MEDIA.head(`memes/${row.slug}.png`)) : false;
+
+  return c.json({
+    id: row.id,
+    slug: row.slug,
+    templateId: row.template_id,
+    document: doc,
+    captionMode: row.caption_mode,
+    captionText: row.caption_text,
+    imageCdnUrl: hasImage ? imageCdnUrl : null,
+    igDryRun: buildInstagramDryRunPackage(doc, "@unsolicited.lore.drops", doc.altText ?? ""),
+  });
+});
+
+app.put("/api/v1/memes/:slug/image", async (c) => {
+  const media = c.env?.MEDIA;
+  if (!media) return c.json({ error: "r2_not_configured" }, 503);
+  const slug = c.req.param("slug").replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!slug) return c.json({ error: "invalid_slug" }, 400);
+
+  const contentType = c.req.header("content-type") ?? "image/png";
+  const body = await c.req.arrayBuffer();
+  if (body.byteLength === 0 || body.byteLength > 8 * 1024 * 1024) {
+    return c.json({ error: "invalid_image_size" }, 400);
+  }
+
+  const key = `memes/${slug}.png`;
+  await media.put(key, body, { httpMetadata: { contentType } });
+  const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
+  return c.json({ ok: true, key, imageCdnUrl: `${origin}/cdn/${key}`, bytes: body.byteLength });
+});
+
+// --- Captions & AI Cost Gate ---
+
+app.post("/api/v1/captions/check", async (c) => {
+  const raw = await c.req.json().catch(() => null);
+  const parsed = CaptionCheckRequestSchema.safeParse(raw);
+  if (!parsed.success) return c.json({ ok: false, issues: parsed.error.issues }, 400);
+  return c.json(checkCaptionSafety(parsed.data.caption, parsed.data.account, parsed.data.mode));
+});
+
 app.post("/api/v1/captions/generate-lore", async (c) => {
-  const raw = (await c.req.json().catch(() => ({}))) as {
-    templateId?: string;
-    lines?: string[];
-  };
+  const raw = (await c.req.json().catch(() => ({}))) as { templateId?: string; lines?: string[] };
   const tpl = raw.templateId ? getTemplateById(raw.templateId) : undefined;
   const lines = Array.isArray(raw.lines) ? raw.lines.map(String) : [];
   const caption = buildAlgorithmLoreCaption(lines, tpl?.name ?? "Meme");
   const check = checkCaptionSafety(caption, "@unsolicited.lore.drops", "long-lore-drop");
-  return c.json({
-    caption,
-    costUsd: 0,
-    provider: "deterministic-template",
-    safety: check,
-  });
+  return c.json({ caption, costUsd: 0, provider: "deterministic-template", safety: check });
 });
 
 app.post("/api/v1/ai/estimate", async (c) => {
   const raw = await c.req.json().catch(() => null);
   const parsed = AiEstimateRequestSchema.safeParse(raw);
-  if (!parsed.success) {
-    return c.json({ ok: false, issues: parsed.error.issues }, 400);
-  }
+  if (!parsed.success) return c.json({ ok: false, issues: parsed.error.issues }, 400);
   return c.json(estimateAiCost(parsed.data.kind, parsed.data.count, DEFAULT_AI_SPEND_CAP_USD));
 });
 
@@ -196,34 +604,17 @@ app.post("/api/v1/ai/generate", async (c) => {
     approvalConfirmed?: boolean;
   } | null;
   const kindParsed = AiGenerationKindSchema.safeParse(raw?.kind);
-  if (!kindParsed.success) {
-    return c.json({ ok: false, error: "invalid_kind" }, 400);
-  }
+  if (!kindParsed.success) return c.json({ ok: false, error: "invalid_kind" }, 400);
   const estimate = estimateAiCost(kindParsed.data, raw?.count ?? 1, DEFAULT_AI_SPEND_CAP_USD);
   if (estimate.requiresApproval && !raw?.approvalConfirmed) {
-    return c.json(
-      {
-        ok: false,
-        error: "approval_required",
-        estimate,
-      },
-      402
-    );
-  }
-  if (kindParsed.data === "deterministic-caption") {
-    return c.json({
-      ok: true,
-      estimate,
-      provider: "deterministic-template",
-      message: "Use POST /api/v1/captions/generate-lore for deterministic captions ($0).",
-    });
+    return c.json({ ok: false, error: "approval_required", estimate }, 402);
   }
   return c.json(
     {
       ok: false,
       error: "provider_not_configured",
       estimate,
-      message: "Paid AI provider keys are not yet configured on this Worker.",
+      message: "Paid AI provider keys are intentionally disabled ($0 default cap).",
     },
     503
   );
@@ -232,9 +623,7 @@ app.post("/api/v1/ai/generate", async (c) => {
 app.post("/api/v1/ig/dry-run", async (c) => {
   const raw = await c.req.json().catch(() => null);
   const parsed = IgDryRunRequestSchema.safeParse(raw);
-  if (!parsed.success) {
-    return c.json({ ok: false, issues: parsed.error.issues }, 400);
-  }
+  if (!parsed.success) return c.json({ ok: false, issues: parsed.error.issues }, 400);
   const pkg = buildInstagramDryRunPackage(
     parsed.data.document,
     parsed.data.account,
@@ -244,6 +633,8 @@ app.post("/api/v1/ig/dry-run", async (c) => {
   return c.json(pkg, pkg.ok ? 200 : 400);
 });
 
+// --- MCP Server (JSON-RPC 2.0) ---
+
 app.get("/api/v1/mcp/tools", (c) => {
   return c.json({
     server: "meme.humza.website",
@@ -252,7 +643,6 @@ app.get("/api/v1/mcp/tools", (c) => {
   });
 });
 
-// Minimal JSON-RPC 2.0 MCP server endpoint (PRJ-5370..PRJ-5377 foundation)
 app.post("/api/v1/mcp", async (c) => {
   const rpc = (await c.req.json().catch(() => null)) as {
     jsonrpc?: string;
@@ -268,13 +658,13 @@ app.post("/api/v1/mcp", async (c) => {
     );
   }
 
-  const reply = (result: unknown) =>
-    c.json({ jsonrpc: "2.0", id: rpc.id ?? null, result });
+  const reply = (result: unknown) => c.json({ jsonrpc: "2.0", id: rpc.id ?? null, result });
+  const origin = c.env?.PUBLIC_ORIGIN ?? "https://meme.humza.website";
 
   if (rpc.method === "initialize") {
     return reply({
       protocolVersion: "2025-03-26",
-      serverInfo: { name: "meme.humza.website", version: "0.1.0" },
+      serverInfo: { name: "meme.humza.website", version: "0.2.0" },
       capabilities: { tools: {} },
     });
   }
@@ -289,11 +679,94 @@ app.post("/api/v1/mcp", async (c) => {
 
     if (toolName === "list_templates") {
       const cat = typeof args.category === "string" ? args.category : undefined;
-      const items = cat
-        ? STARTER_TEMPLATES.filter((t) => t.category === cat)
-        : STARTER_TEMPLATES;
+      const items = cat ? STARTER_TEMPLATES.filter((t) => t.category === cat) : STARTER_TEMPLATES;
+      return reply({ content: [{ type: "text", text: JSON.stringify({ templates: items, total: items.length }) }] });
+    }
+
+    if (toolName === "create_meme") {
+      const db = c.env?.DB;
+      if (!db) {
+        return reply({ isError: true, content: [{ type: "text", text: JSON.stringify({ error: "db_not_configured" }) }] });
+      }
+      const parsed = MemeDocumentSchema.safeParse(args);
+      if (!parsed.success) {
+        return reply({ isError: true, content: [{ type: "text", text: JSON.stringify({ issues: parsed.error.issues }) }] });
+      }
+      await ensureStarterTemplatesInDb(db, parsed.data.templateId);
+      const id = `mem_${randomToken(10)}`;
+      const slug = generateSlug(parsed.data.templateId.slice(0, 12));
+      const now = Math.floor(Date.now() / 1000);
+      const cleanDoc = { ...parsed.data, customBackgroundDataUrl: undefined, id, createdBy: "agent" as const };
+      await db
+        .prepare(
+          `INSERT INTO memes (id, slug, template_id, owner_user_id, document_json, caption_mode, caption_text, visibility, created_by, created_at, updated_at)
+           VALUES (?, ?, ?, NULL, ?, ?, ?, 'unlisted', 'agent', ?, ?)`
+        )
+        .bind(id, slug, parsed.data.templateId, JSON.stringify(cleanDoc), cleanDoc.captionMode, cleanDoc.captionText ?? null, now, now)
+        .run();
       return reply({
-        content: [{ type: "text", text: JSON.stringify({ templates: items, total: items.length }) }],
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              ok: true,
+              id,
+              slug,
+              imageCdnUrl: `${origin}/cdn/memes/${slug}.png`,
+              igDryRun: buildInstagramDryRunPackage(cleanDoc, "@unsolicited.lore.drops", cleanDoc.altText ?? ""),
+            }),
+          },
+        ],
+      });
+    }
+
+    if (toolName === "get_meme") {
+      const db = c.env?.DB;
+      if (!db) return reply({ isError: true, content: [{ type: "text", text: JSON.stringify({ error: "db_not_configured" }) }] });
+      const slug = String(args.slug ?? "");
+      const row = await db.prepare(`SELECT * FROM memes WHERE slug = ? OR id = ?`).bind(slug, slug).first<Record<string, unknown>>();
+      if (!row) return reply({ isError: true, content: [{ type: "text", text: JSON.stringify({ error: "meme_not_found" }) }] });
+      const doc = JSON.parse(String(row.document_json));
+      return reply({
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              id: row.id,
+              slug: row.slug,
+              imageCdnUrl: `${origin}/cdn/memes/${row.slug}.png`,
+              document: doc,
+              igDryRun: buildInstagramDryRunPackage(doc, "@unsolicited.lore.drops", doc.altText ?? ""),
+            }),
+          },
+        ],
+      });
+    }
+
+    if (toolName === "list_memes") {
+      const db = c.env?.DB;
+      if (!db) return reply({ isError: true, content: [{ type: "text", text: JSON.stringify({ error: "db_not_configured" }) }] });
+      const limit = Math.min(50, Math.max(1, Number(args.limit ?? 20)));
+      const { results } = await db
+        .prepare(`SELECT id, slug, template_id, caption_mode, caption_text, created_by, created_at FROM memes ORDER BY created_at DESC LIMIT ?`)
+        .bind(limit)
+        .all();
+      return reply({
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              memes: (results ?? []).map((m) => ({
+                id: m.id,
+                slug: m.slug,
+                templateId: m.template_id,
+                captionMode: m.caption_mode,
+                captionText: m.caption_text,
+                imageCdnUrl: `${origin}/cdn/memes/${m.slug}.png`,
+              })),
+            }),
+          },
+        ],
       });
     }
 
@@ -303,11 +776,7 @@ app.post("/api/v1/mcp", async (c) => {
         content: [
           {
             type: "text",
-            text: JSON.stringify(
-              parsed.success
-                ? { ok: true, document: parsed.data }
-                : { ok: false, issues: parsed.error.issues }
-            ),
+            text: JSON.stringify(parsed.success ? { ok: true, document: parsed.data } : { ok: false, issues: parsed.error.issues }),
           },
         ],
       });
@@ -318,34 +787,20 @@ app.post("/api/v1/mcp", async (c) => {
       const lines = Array.isArray(args.lines) ? args.lines.map(String) : [];
       const caption = buildAlgorithmLoreCaption(lines, tpl?.name ?? "Meme");
       const safety = checkCaptionSafety(caption, "@unsolicited.lore.drops", "long-lore-drop");
-      return reply({
-        content: [{ type: "text", text: JSON.stringify({ caption, costUsd: 0, safety }) }],
-      });
+      return reply({ content: [{ type: "text", text: JSON.stringify({ caption, costUsd: 0, safety }) }] });
     }
 
     if (toolName === "check_caption_safety") {
       const parsed = CaptionCheckRequestSchema.safeParse(args);
-      if (!parsed.success) {
-        return reply({
-          isError: true,
-          content: [{ type: "text", text: JSON.stringify({ issues: parsed.error.issues }) }],
-        });
-      }
+      if (!parsed.success) return reply({ isError: true, content: [{ type: "text", text: JSON.stringify({ issues: parsed.error.issues }) }] });
       const res = checkCaptionSafety(parsed.data.caption, parsed.data.account, parsed.data.mode);
       return reply({ content: [{ type: "text", text: JSON.stringify(res) }] });
     }
 
     if (toolName === "estimate_ai_cost") {
       const parsed = AiEstimateRequestSchema.safeParse(args);
-      if (!parsed.success) {
-        return reply({
-          isError: true,
-          content: [{ type: "text", text: JSON.stringify({ issues: parsed.error.issues }) }],
-        });
-      }
-      return reply({
-        content: [{ type: "text", text: JSON.stringify(estimateAiCost(parsed.data.kind, parsed.data.count)) }],
-      });
+      if (!parsed.success) return reply({ isError: true, content: [{ type: "text", text: JSON.stringify({ issues: parsed.error.issues }) }] });
+      return reply({ content: [{ type: "text", text: JSON.stringify(estimateAiCost(parsed.data.kind, parsed.data.count)) }] });
     }
 
     return c.json(
@@ -362,17 +817,11 @@ app.post("/api/v1/mcp", async (c) => {
 
 // Single-worker CDN route backed by R2 MEDIA binding
 app.get("/cdn/*", async (c) => {
-  if (!c.env?.MEDIA) {
-    return c.json({ error: "cdn_binding_missing", path: c.req.path }, 503);
-  }
+  if (!c.env?.MEDIA) return c.json({ error: "cdn_binding_missing", path: c.req.path }, 503);
   const key = c.req.path.replace(/^\/cdn\/+/, "");
-  if (!key) {
-    return c.json({ error: "missing_asset_key" }, 400);
-  }
+  if (!key) return c.json({ error: "missing_asset_key" }, 400);
   const obj = await c.env.MEDIA.get(key);
-  if (!obj) {
-    return c.json({ error: "asset_not_found", key }, 404);
-  }
+  if (!obj) return c.json({ error: "asset_not_found", key }, 404);
   const headers = new Headers();
   obj.writeHttpMetadata(headers);
   headers.set("etag", obj.httpEtag);
@@ -380,11 +829,9 @@ app.get("/cdn/*", async (c) => {
   return new Response(obj.body, { headers });
 });
 
-// Single-worker SPA fallback for non-API/CDN routes
+// Single-worker SPA fallback
 app.all("*", (c) => {
-  if (c.env?.ASSETS) {
-    return c.env.ASSETS.fetch(c.req.raw);
-  }
+  if (c.env?.ASSETS) return c.env.ASSETS.fetch(c.req.raw);
   return c.json({ error: "not_found" }, 404);
 });
 

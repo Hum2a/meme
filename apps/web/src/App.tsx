@@ -31,10 +31,10 @@ import {
   Undo2,
   Upload,
   Wand2,
-  X,
 } from "lucide-react";
 import { useEditorStore } from "./store/editor";
 import { MemeCanvas } from "./components/MemeCanvas";
+import { AuthModal, type AuthUser } from "./components/AuthModal";
 import { Button } from "./components/ui/button";
 import { exportCanvasToBlob } from "./lib/canvas-renderer";
 import { cn } from "./lib/utils";
@@ -69,6 +69,8 @@ export default function App() {
   const [exportFormat, setExportFormat] = useState<ExportFormat>("png");
   const [showSafeArea, setShowSafeArea] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [savedUrl, setSavedUrl] = useState<string | null>(null);
   const [jsonImportText, setJsonImportText] = useState("");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -102,6 +104,15 @@ export default function App() {
     redo,
     toDocument,
   } = useEditorStore();
+
+  useEffect(() => {
+    void fetch("/api/v1/auth/me", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { user?: AuthUser | null } | null) => {
+        if (d?.user) setAuthUser(d.user);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -204,6 +215,42 @@ export default function App() {
     }
   };
 
+  const handleSaveToCloud = async () => {
+    setBusy(true);
+    try {
+      const cleanDoc = { ...doc, customBackgroundDataUrl: undefined };
+      const res = await fetch("/api/v1/memes", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cleanDoc),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        slug?: string;
+        imageUploadUrl?: string;
+        imageCdnUrl?: string;
+      };
+      if (!res.ok || !data.slug) {
+        flash("Could not save meme to D1.");
+        return;
+      }
+      const blob = await exportCanvasToBlob(doc, "png");
+      await fetch(`/api/v1/memes/${data.slug}/image`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "image/png" },
+        body: blob,
+      });
+      setSavedUrl(data.imageCdnUrl ?? null);
+      flash(`Saved ${data.slug} to D1 + R2 CDN!`);
+    } catch {
+      flash("Cloud save failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleUploadBg = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -272,7 +319,7 @@ export default function App() {
               className="hidden sm:inline-flex"
             >
               <LogIn className="h-3.5 w-3.5" />
-              Sign In
+              {authUser ? (authUser.name || authUser.email?.split("@")[0] || "Account") : "Sign In"}
             </Button>
           </div>
         </div>
@@ -439,6 +486,10 @@ export default function App() {
                   ))}
                 </div>
                 <div className="flex items-center gap-2">
+                  <Button variant="secondary" size="sm" onClick={handleSaveToCloud} disabled={busy}>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Save to CDN
+                  </Button>
                   <Button variant="secondary" size="sm" onClick={handleCopyImage} disabled={busy}>
                     <Copy className="h-3.5 w-3.5" />
                     Copy
@@ -449,6 +500,21 @@ export default function App() {
                   </Button>
                 </div>
               </div>
+              {savedUrl && (
+                <div className="w-full max-w-[560px] px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-[11px] flex items-center justify-between gap-2">
+                  <span className="font-mono text-indigo-200 truncate">{savedUrl}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(savedUrl);
+                      flash("Copied CDN URL");
+                    }}
+                  >
+                    <Copy className="h-3 w-3" />
+                  </Button>
+                </div>
+              )}
               <p className="text-[11px] text-zinc-500 text-center">
                 Drag text directly on the canvas · Free anonymous export · No watermark
               </p>
@@ -987,58 +1053,13 @@ export default function App() {
         )}
       </main>
 
-      {/* Auth Modal (Preview of Humza's signed-off providers) */}
-      {showAuthModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-zinc-950 border border-zinc-800 p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold tracking-tight">Sign in to meme.humza.website</h2>
-              <button
-                onClick={() => setShowAuthModal(false)}
-                className="p-1 rounded-lg text-zinc-400 hover:text-white cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="text-xs text-zinc-400">
-              Anonymous creation and export stay <strong className="text-emerald-300">free forever</strong>. Sign in to save drafts, sync galleries, and mint scoped MCP API keys.
-            </p>
-            <div className="space-y-2.5">
-              <input
-                type="email"
-                placeholder="you@example.com"
-                disabled
-                className="w-full rounded-xl bg-zinc-900 border border-zinc-800 px-3.5 py-2 text-xs text-zinc-400"
-              />
-              <input
-                type="password"
-                placeholder="Password"
-                disabled
-                className="w-full rounded-xl bg-zinc-900 border border-zinc-800 px-3.5 py-2 text-xs text-zinc-400"
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <Button variant="primary" size="sm" disabled>
-                  Email / Password
-                </Button>
-                <Button variant="secondary" size="sm" disabled>
-                  Send Magic Link
-                </Button>
-              </div>
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <Button variant="secondary" size="sm" disabled>
-                  GitHub OAuth
-                </Button>
-                <Button variant="secondary" size="sm" disabled>
-                  Google OAuth
-                </Button>
-              </div>
-            </div>
-            <p className="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
-              D1 auth schema (`users`, `sessions`, `accounts`, `verifications`) and `GET /api/v1/auth/config` are ready. Live sign-in activates once Cloudflare D1 &amp; OAuth secrets are provisioned.
-            </p>
-          </div>
-        </div>
-      )}
+      <AuthModal
+        open={showAuthModal}
+        user={authUser}
+        onClose={() => setShowAuthModal(false)}
+        onAuthChange={setAuthUser}
+        onNotify={flash}
+      />
     </div>
   );
 }
