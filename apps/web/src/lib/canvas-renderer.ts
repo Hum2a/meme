@@ -1,10 +1,66 @@
 import {
+  buildCanvasFilterString,
   getTemplateById,
   svgToDataUri,
   type ExportFormat,
+  type ImageMask,
   type MemeDocument,
   type TextLayer,
 } from "@meme/shared";
+
+function traceMaskPath(
+  ctx: CanvasRenderingContext2D,
+  mask: ImageMask,
+  w: number,
+  h: number
+): boolean {
+  if (mask.shape === "none") return false;
+  const cx = w / 2;
+  const cy = h / 2;
+  const minSide = Math.min(w, h);
+  ctx.beginPath();
+  if (mask.shape === "circle") {
+    ctx.arc(cx, cy, minSide / 2, 0, Math.PI * 2);
+  } else if (mask.shape === "rounded") {
+    const r = Math.min(minSide * 0.14, 96);
+    ctx.roundRect(0, 0, w, h, r);
+  } else if (mask.shape === "star") {
+    const outerR = minSide * 0.49;
+    const innerR = outerR * 0.44;
+    const points = 5;
+    for (let i = 0; i < points * 2; i++) {
+      const angle = (Math.PI / points) * i - Math.PI / 2;
+      const rad = i % 2 === 0 ? outerR : innerR;
+      const x = cx + Math.cos(angle) * rad;
+      const y = cy + Math.sin(angle) * rad;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  } else if (mask.shape === "blob") {
+    const r = minSide * 0.42;
+    const steps = 12;
+    const pts: Array<{ x: number; y: number }> = [];
+    for (let i = 0; i < steps; i++) {
+      const angle = (Math.PI * 2 * i) / steps;
+      const wobble = 1 + 0.12 * Math.sin(angle * 3) + 0.08 * Math.cos(angle * 2);
+      pts.push({
+        x: cx + Math.cos(angle) * r * wobble,
+        y: cy + Math.sin(angle) * r * wobble,
+      });
+    }
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 0; i < steps; i++) {
+      const curr = pts[i];
+      const next = pts[(i + 1) % steps];
+      const mx = (curr.x + next.x) / 2;
+      const my = (curr.y + next.y) / 2;
+      ctx.quadraticCurveTo(curr.x, curr.y, mx, my);
+    }
+    ctx.closePath();
+  }
+  return true;
+}
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -453,8 +509,25 @@ export async function renderMemeToCanvas(
   if (bgSrc) {
     try {
       const img = await loadImage(bgSrc);
-      // Cover-fit image cleanly
-      const imgRatio = img.width / img.height;
+      const crop = doc.imageCrop;
+      const sx = crop ? crop.x * img.width : 0;
+      const sy = crop ? crop.y * img.height : 0;
+      const sw = crop ? Math.max(1, crop.w * img.width) : img.width;
+      const sh = crop ? Math.max(1, crop.h * img.height) : img.height;
+
+      ctx.save();
+      if (doc.imageMask && doc.imageMask.shape !== "none") {
+        const clipped = traceMaskPath(ctx, doc.imageMask, doc.width, doc.height);
+        if (clipped) ctx.clip();
+      }
+      if (doc.imageAdjustments) {
+        const filterStr = buildCanvasFilterString(doc.imageAdjustments);
+        if (filterStr !== "none") {
+          ctx.filter = filterStr;
+        }
+      }
+      // Cover-fit cropped source region cleanly
+      const imgRatio = sw / sh;
       const canvasRatio = doc.width / doc.height;
       let dw = doc.width;
       let dh = doc.height;
@@ -467,7 +540,8 @@ export async function renderMemeToCanvas(
         dh = doc.width / imgRatio;
         dy = (doc.height - dh) / 2;
       }
-      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+      ctx.restore();
     } catch {
       // Keep fallback dark studio background
     }

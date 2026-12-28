@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  CropRectSchema,
+  ImageAdjustmentsSchema,
+  ImageMaskSchema,
+} from "./image-ops";
 
 export const SCHEMA_VERSION = 1 as const;
 
@@ -238,6 +243,9 @@ export const MemeDocumentSchema = z.object({
   height: z.number().int().min(200).max(4096),
   layers: z.array(TextLayerSchema).max(20),
   customBackgroundDataUrl: z.string().optional(),
+  imageCrop: CropRectSchema.optional(),
+  imageMask: ImageMaskSchema.optional(),
+  imageAdjustments: ImageAdjustmentsSchema.optional(),
   altText: z.string().max(1000).optional(),
   captionMode: z
     .enum(["short", "long-lore-drop"])

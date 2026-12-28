@@ -251,9 +251,26 @@ export default function App() {
   }, [undo, redo, selectedLayerId, layers, updateLayer]);
 
   const doc = useMemo(
-    () => toDocument(),
+    () => ({
+      ...toDocument(),
+      imageCrop,
+      imageMask,
+      imageAdjustments,
+    }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [templateId, width, height, layers, customBackgroundDataUrl, captionMode, captionText, altText]
+    [
+      templateId,
+      width,
+      height,
+      layers,
+      customBackgroundDataUrl,
+      captionMode,
+      captionText,
+      altText,
+      imageCrop,
+      imageMask,
+      imageAdjustments,
+    ]
   );
 
   const selectedLayer = layers.find((l) => l.id === selectedLayerId) ?? layers[0] ?? null;
