@@ -110,3 +110,6 @@ export * from "./media-perf";
 export * from "./contests";
 export * from "./collab-templates";
 export * from "./fixtures";
+export * from "./templates-emoji-sequence";
+export * from "./prompt-flow";
+export * from "./caption-writer";
