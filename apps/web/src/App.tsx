@@ -61,11 +61,14 @@ import { ThemeToggle } from "./components/ThemeToggle";
 import { TemplateMarquee } from "./components/TemplateMarquee";
 import { SpotlightCard } from "./components/SpotlightCard";
 import { ImageToolsPanel } from "./components/ImageToolsPanel";
+import { TextPowerUpsPanel } from "./components/TextPowerUpsPanel";
+import { MobileToolbar } from "./components/MobileToolbar";
+import { AdminTab } from "./components/AdminTab";
 import { Button } from "./components/ui/button";
 import { exportCanvasToBlob } from "./lib/canvas-renderer";
 import { cn } from "./lib/utils";
 
-type TabId = "editor" | "templates" | "gallery" | "captions" | "agent";
+type TabId = "editor" | "templates" | "gallery" | "captions" | "agent" | "admin";
 
 const MCP_TOOLS_PREVIEW = [
   {
@@ -98,6 +101,8 @@ export default function App() {
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showImageTools, setShowImageTools] = useState(false);
+  const [showTextPowerUps, setShowTextPowerUps] = useState(false);
+  const [spellCheck, setSpellCheck] = useState(true);
   const [imageCrop, setImageCrop] = useState<CropRect>(DEFAULT_CROP_RECT);
   const [imageMask, setImageMask] = useState<ImageMask>(DEFAULT_IMAGE_MASK);
   const [imageAdjustments, setImageAdjustments] = useState<ImageAdjustments>(DEFAULT_IMAGE_ADJUSTMENTS);
@@ -455,6 +460,7 @@ export default function App() {
                   { id: "gallery", label: "Gallery", icon: Images },
                   { id: "captions", label: "Lore Mode", icon: MessageSquareText },
                   { id: "agent", label: "Agent / MCP", icon: Bot },
+                  { id: "admin", label: "Admin", icon: ShieldCheck },
                 ] as const
               ).map(({ id, label, icon: Icon }) => (
                 <button
@@ -1157,6 +1163,48 @@ export default function App() {
 
               <div className="pt-3 border-t border-zinc-800 space-y-2">
                 <button
+                  onClick={() => setShowTextPowerUps((v) => !v)}
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-zinc-300 hover:border-indigo-400/50 cursor-pointer transition-colors"
+                >
+                  <span>Text Power-Ups (Emoji · Find/Replace · Fonts)</span>
+                  <span className="text-zinc-500">{showTextPowerUps ? "Hide" : "Show"}</span>
+                </button>
+                {showTextPowerUps && (
+                  <TextPowerUpsPanel
+                    layers={layers}
+                    selectedLayerId={selectedLayerId}
+                    spellCheck={spellCheck}
+                    onSpellCheckChange={setSpellCheck}
+                    onInsertEmoji={(symbol) => {
+                      if (!selectedLayer) return;
+                      updateLayer(selectedLayer.id, { text: `${selectedLayer.text}${symbol}` }, true);
+                      flash(`Inserted ${symbol}`);
+                    }}
+                    onReplaceAll={(updatedLayers, totalReplacements) => {
+                      if (totalReplacements === 0) {
+                        flash("No matching text found");
+                        return;
+                      }
+                      for (const updated of updatedLayers) {
+                        const prev = layers.find((l) => l.id === updated.id);
+                        if (prev && prev.text !== updated.text) {
+                          updateLayer(updated.id, { text: updated.text }, true);
+                        }
+                      }
+                      flash(`Replaced ${totalReplacements} occurrence${totalReplacements === 1 ? "" : "s"}`);
+                    }}
+                    onRegisterFont={(font) => {
+                      if (selectedLayer) {
+                        updateLayer(selectedLayer.id, { fontFamily: `"${font.familyName}", sans-serif` }, true);
+                      }
+                      flash(`Registered font: ${font.familyName}`);
+                    }}
+                  />
+                )}
+              </div>
+
+              <div className="pt-3 border-t border-zinc-800 space-y-2">
+                <button
                   onClick={() => setShowImageTools((v) => !v)}
                   className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-zinc-300 hover:border-indigo-400/50 cursor-pointer transition-colors"
                 >
@@ -1581,7 +1629,38 @@ export default function App() {
             </div>
           </div>
         )}
+
+        {activeTab === "admin" && <AdminTab />}
       </main>
+
+      <MobileToolbar
+        activeTool={
+          activeTab === "templates"
+            ? "templates"
+            : activeTab === "captions"
+            ? "lore"
+            : showImageTools
+            ? "image"
+            : "text"
+        }
+        onSelectTool={(tool) => {
+          if (tool === "templates") setActiveTab("templates");
+          else if (tool === "lore") setActiveTab("captions");
+          else if (tool === "image") {
+            setActiveTab("editor");
+            setShowImageTools(true);
+          } else {
+            setActiveTab("editor");
+            setShowTextPowerUps(true);
+          }
+        }}
+        onUndo={undo}
+        onRedo={redo}
+        canUndo={history.length > 0}
+        canRedo={future.length > 0}
+        onExport={() => void handleDownload()}
+        isExporting={busy}
+      />
 
       <AuthModal
         open={showAuthModal}
