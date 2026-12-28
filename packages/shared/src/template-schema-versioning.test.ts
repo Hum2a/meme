@@ -16,8 +16,8 @@ const VALID_CATEGORIES = new Set([
 ]);
 
 describe("template schema & versioning (PRJ-5191)", () => {
-  it("contains exactly 56 templates in ALL_TEMPLATES with unique IDs and slugs", () => {
-    expect(ALL_TEMPLATES).toHaveLength(56);
+  it("contains exactly 58 templates in ALL_TEMPLATES with unique IDs and slugs", () => {
+    expect(ALL_TEMPLATES).toHaveLength(58);
 
     const ids = new Set<string>();
     const slugs = new Set<string>();
@@ -69,7 +69,7 @@ describe("template schema & versioning (PRJ-5191)", () => {
     }
   });
 
-  it("has safe, well-formed SVG markup for all 56 templates without scripts or inline handlers", () => {
+  it("has safe, well-formed SVG markup for all 58 templates without scripts or inline handlers", () => {
     for (const template of ALL_TEMPLATES) {
       const svg = template.artworkSvg.trim();
       expect(svg.startsWith("<svg"), `${template.id} svg must start with <svg`).toBe(true);

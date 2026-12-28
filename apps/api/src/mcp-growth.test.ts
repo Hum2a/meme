@@ -15,10 +15,10 @@ async function rpc(
 }
 
 describe("MCP growth tools, resources, and prompts", () => {
-  it("lists 17 tools, resources, and prompts", async () => {
+  it("lists 19 tools, resources, and prompts", async () => {
     const tools = await rpc("tools/list");
     expect(tools.status).toBe(200);
-    expect((tools.body.result?.tools as unknown[]).length).toBe(17);
+    expect((tools.body.result?.tools as unknown[]).length).toBe(19);
 
     const resources = await rpc("resources/list");
     expect(resources.status).toBe(200);

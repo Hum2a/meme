@@ -2,7 +2,7 @@
  * MCP tool annotations and structured error builders.
  *
  * Covers:
- * - PRJ-4794: Tool annotations for all 17 MCP tools.
+ * - PRJ-4794: Tool annotations for all 19 MCP tools.
  * - PRJ-4795: Structured MCP error payloads with retry guidance.
  * - PRJ-4796: Confirmation metadata for destructive queue operations.
  */
@@ -10,6 +10,8 @@
 export type McpToolName =
   | "list_templates"
   | "create_meme"
+  | "create_post"
+  | "render_meme"
   | "get_meme"
   | "list_memes"
   | "validate_meme_document"
@@ -35,7 +37,7 @@ export interface McpToolAnnotation {
 }
 
 /**
- * Behavioral and safety annotations for all 17 MCP tools.
+ * Behavioral and safety annotations for all 19 MCP tools.
  */
 export const MCP_TOOL_ANNOTATIONS: Readonly<
   Record<McpToolName, Readonly<McpToolAnnotation>>
@@ -51,6 +53,18 @@ export const MCP_TOOL_ANNOTATIONS: Readonly<
     destructiveHint: false,
     idempotentHint: false,
     openWorldHint: false,
+  },
+  create_post: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
+  render_meme: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true,
   },
   get_meme: {
     readOnlyHint: true,

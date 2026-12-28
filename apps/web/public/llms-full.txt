@@ -67,13 +67,13 @@
 Protocol version: `2025-03-26` (JSON-RPC 2.0).
 Supported methods:
 - `initialize` — Returns `protocolVersion`, `serverInfo`, and `capabilities` (`tools`, `resources`, `prompts`).
-- `tools/list` — Lists all **17** tools below.
+- `tools/list` — Lists all **19** tools below.
 - `tools/call` — Executes a tool by `params.name` with `params.arguments`.
 - `resources/list` — Lists all **5** growth resources below.
 - `resources/read` — Reads a resource by `params.uri` (`application/json`).
 - `prompts/list` — Lists all **3** reusable prompts below.
 
-### All 17 MCP Tools
+### All 19 MCP Tools
 
 | # | Tool Name | Required API Key Scope | Description |
 |---|-----------|------------------------|-------------|
@@ -94,6 +94,8 @@ Supported methods:
 | 15 | `analyze_best_times` | `growth:read` | Analyze posting `history` by UTC weekday and hour slot. |
 | 16 | `detect_viral_outliers` | `growth:read` | Detect viral outlier `posts` above a median engagement `multiplier` with post-mortem prompts. |
 | 17 | `analytics_query` | `growth:read` | Aggregate read-only Instagram post analytics `records` grouped by `post`, `format`, `mode`, or `weekday`. |
+| 18 | `create_post` | `memes:write` | ONE CALL: `headline` or BiasLens `brief` + image layers (`backgroundImageUrl`/`subjectImageUrl`/`insetImageUrl`/`imageLayers`, https or data URLs) -> server-rendered exact PNG on CDN (`viral-news` 1080x1350 or `youtube-thumbnail` 1280x720) + caption + alt text. Wrap headline words in `*asterisks*` for lime accent. REST twin: `POST /api/v1/posts`. |
+| 19 | `render_meme` | `memes:write` | Same payload as `create_post`, returns base64 PNG image content without persisting. REST twin: `POST /api/v1/posts/render` (binary PNG). |
 
 Note: When called with a `Bearer meme_*` API key, mutating tools (`:write` scopes) require the exact matching scope or `*`, otherwise MCP returns `isError: true` with `{"error":"scope_denied","requiredScope":"...","reason":"missing_scope"}`.
 

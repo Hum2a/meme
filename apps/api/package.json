@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@meme/shared": "*",
+    "@resvg/resvg-wasm": "^2.6.2",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.7.5",
     "zod": "^3.24.2"
