@@ -20,6 +20,8 @@ type Bindings = {
   CORS_ORIGIN?: string;
   PUBLIC_ORIGIN?: string;
   ASSETS?: Fetcher;
+  DB?: D1Database;
+  MEDIA?: R2Bucket;
 };
 
 export const app = new Hono<{ Bindings: Bindings }>();
@@ -96,6 +98,11 @@ app.get("/api/v1/health", (c) => {
     version: "v1",
     architecture: "single-worker",
     environment: c.env?.ENVIRONMENT ?? "local",
+    bindings: {
+      d1: Boolean(c.env?.DB),
+      r2: Boolean(c.env?.MEDIA),
+      assets: Boolean(c.env?.ASSETS),
+    },
     timestamp: new Date().toISOString(),
   });
 });
@@ -353,16 +360,24 @@ app.post("/api/v1/mcp", async (c) => {
   );
 });
 
-// Single-worker CDN route stub (will stream from R2 binding once provisioned)
-app.get("/cdn/*", (c) => {
-  return c.json(
-    {
-      error: "cdn_asset_not_provisioned",
-      message: "R2 bucket binding will serve /cdn/* assets directly from this Worker once provisioned.",
-      path: c.req.path,
-    },
-    404
-  );
+// Single-worker CDN route backed by R2 MEDIA binding
+app.get("/cdn/*", async (c) => {
+  if (!c.env?.MEDIA) {
+    return c.json({ error: "cdn_binding_missing", path: c.req.path }, 503);
+  }
+  const key = c.req.path.replace(/^\/cdn\/+/, "");
+  if (!key) {
+    return c.json({ error: "missing_asset_key" }, 400);
+  }
+  const obj = await c.env.MEDIA.get(key);
+  if (!obj) {
+    return c.json({ error: "asset_not_found", key }, 404);
+  }
+  const headers = new Headers();
+  obj.writeHttpMetadata(headers);
+  headers.set("etag", obj.httpEtag);
+  headers.set("cache-control", "public, max-age=31536000, immutable");
+  return new Response(obj.body, { headers });
 });
 
 // Single-worker SPA fallback for non-API/CDN routes

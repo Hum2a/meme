@@ -1,14 +1,34 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "meme",
+  "account_id": "e6d408ebc85e159e6e22ee963641d342",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-27",
+  "routes": [
+    {
+      "pattern": "meme.humza.website",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "../web/dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*", "/cdn/*"]
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "meme-db",
+      "database_id": "bf9899b1-c1a7-4e5d-a6fc-665f15db3ba8"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "meme-media"
+    }
+  ],
   "observability": {
     "enabled": true,
     "traces": {
@@ -16,7 +36,7 @@
     }
   },
   "vars": {
-    "ENVIRONMENT": "local",
+    "ENVIRONMENT": "production",
     "PUBLIC_ORIGIN": "https://meme.humza.website"
   }
 }
