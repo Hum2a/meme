@@ -5,7 +5,7 @@
 > All examples honor the **`$0` default AI spend cap**, the **`@unsolicited.lore.drops` no-personal-names guardrail**, and never hardcode secrets or tokens.
 
 > [!NOTE]
-> `packages/cli/meme-cli.mjs` is not yet present in this repository. Use the SDKs, `curl`, or direct `fetch` / `urllib` calls shown below against `https://meme.humza.website`.
+> The zero-dependency Node CLI is now available at [`packages/cli/meme-cli.mjs`](../../packages/cli/meme-cli.mjs) (tests in `packages/cli/meme-cli.test.mjs`). You can use it alongside the SDKs, `curl`, or direct `fetch` / `urllib` calls shown below against `https://meme.humza.website`.
 
 ---
 
