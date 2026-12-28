@@ -27,6 +27,12 @@ import {
   analyzeBestTimes,
   detectViralOutliers,
 } from "./lib/posting-queue";
+import { checkMcpToolScope, type McpPrincipal } from "./lib/guest-tiers";
+import {
+  queryAnalytics,
+  type AnalyticsGroupBy,
+  type AnalyticsRecord,
+} from "./lib/analytics-and-auth-plan";
 import {
   buildSessionCookie,
   clearSessionCookie,
@@ -298,6 +304,18 @@ const MCP_TOOLS = [
       properties: {
         posts: { type: "array", items: { type: "object" } },
         multiplier: { type: "number" },
+      },
+    },
+  },
+  {
+    name: "analytics_query",
+    description: "Aggregate read-only Instagram post analytics grouped by post, format, mode, or UTC weekday.",
+    inputSchema: {
+      type: "object",
+      required: ["records"],
+      properties: {
+        records: { type: "array", items: { type: "object" } },
+        groupBy: { type: "string", enum: ["post", "format", "mode", "weekday"] },
       },
     },
   },
@@ -988,6 +1006,42 @@ app.post("/api/v1/mcp", async (c) => {
     const toolName = String(rpc.params?.name ?? "");
     const args = (rpc.params?.arguments ?? {}) as Record<string, unknown>;
 
+    const authHeader = c.req.header("authorization");
+    const cookieHeader = c.req.header("cookie");
+    let principal: McpPrincipal = "anon";
+    let scopes: string[] = [];
+    if (authHeader || cookieHeader) {
+      const auth = await resolveRequestAuth(c.env?.DB, cookieHeader, authHeader);
+      if (authHeader?.startsWith("Bearer meme_")) {
+        principal = "api_key";
+        scopes = auth.apiKeyScopes;
+      } else if (auth.user) {
+        principal = "session";
+      }
+    }
+
+    // Enforce strict per-agent API-key scopes (PRJ-5376). Anonymous callers remain
+    // allowed in v1 to preserve frictionless local/test flows; read-only tools are
+    // permitted for all principals while api_key mutations require explicit scopes.
+    if (principal === "api_key") {
+      const scopeCheck = checkMcpToolScope(toolName, principal, scopes);
+      if (!scopeCheck.allowed) {
+        return reply({
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                error: "scope_denied",
+                requiredScope: scopeCheck.requiredScope,
+                reason: scopeCheck.reason,
+              }),
+            },
+          ],
+        });
+      }
+    }
+
     if (toolName === "list_templates") {
       const cat = typeof args.category === "string" ? args.category : undefined;
       const q = typeof args.q === "string" ? args.q.trim().toLowerCase() : "";
@@ -1197,6 +1251,26 @@ app.post("/api/v1/mcp", async (c) => {
       const multiplier = typeof args.multiplier === "number" ? args.multiplier : undefined;
       const res = detectViralOutliers(posts as Parameters<typeof detectViralOutliers>[0], multiplier);
       return reply({ content: [{ type: "text", text: JSON.stringify(res) }] });
+    }
+
+    if (toolName === "analytics_query") {
+      const groupByRaw = args.groupBy ?? "format";
+      if (
+        groupByRaw !== "post" &&
+        groupByRaw !== "format" &&
+        groupByRaw !== "mode" &&
+        groupByRaw !== "weekday"
+      ) {
+        return reply({
+          isError: true,
+          content: [{ type: "text", text: JSON.stringify({ error: "invalid_group_by" }) }],
+        });
+      }
+      const records = Array.isArray(args.records) ? (args.records as AnalyticsRecord[]) : [];
+      const aggregates = queryAnalytics(records, { groupBy: groupByRaw as AnalyticsGroupBy });
+      return reply({
+        content: [{ type: "text", text: JSON.stringify({ groupBy: groupByRaw, aggregates }) }],
+      });
     }
 
     if (toolName === "check_caption_safety") {

@@ -67,6 +67,7 @@ export const MCP_TOOL_SCOPES: Readonly<Record<string, string>> = {
   pause_queue: "queue:write",
   analyze_best_times: "growth:read",
   detect_viral_outliers: "growth:read",
+  analytics_query: "growth:read",
 };
 
 export interface McpScopeCheckResult {

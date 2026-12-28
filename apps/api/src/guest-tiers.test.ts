@@ -37,13 +37,14 @@ describe("GUEST_TIER_LIMITS", () => {
 });
 
 describe("MCP_TOOL_SCOPES and checkMcpToolScope", () => {
-  it("maps all 16 MCP tools to a scope", () => {
-    expect(Object.keys(MCP_TOOL_SCOPES)).toHaveLength(16);
+  it("maps all 17 MCP tools to a scope", () => {
+    expect(Object.keys(MCP_TOOL_SCOPES)).toHaveLength(17);
     expect(MCP_TOOL_SCOPES.list_templates).toBe("templates:read");
     expect(MCP_TOOL_SCOPES.create_meme).toBe("memes:write");
     expect(MCP_TOOL_SCOPES.schedule_meme).toBe("queue:write");
     expect(MCP_TOOL_SCOPES.list_queue).toBe("queue:read");
     expect(MCP_TOOL_SCOPES.analyze_best_times).toBe("growth:read");
+    expect(MCP_TOOL_SCOPES.analytics_query).toBe("growth:read");
   });
 
   it("allows read-only tools for anon, session, and api_key", () => {

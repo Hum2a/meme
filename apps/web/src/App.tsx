@@ -64,6 +64,8 @@ import { ImageToolsPanel } from "./components/ImageToolsPanel";
 import { TextPowerUpsPanel } from "./components/TextPowerUpsPanel";
 import { MobileToolbar } from "./components/MobileToolbar";
 import { AdminTab } from "./components/AdminTab";
+import { FeedbackWidget } from "./components/FeedbackWidget";
+import { ErrorBoundary, OfflineBanner } from "./components/ErrorBoundary";
 import { Button } from "./components/ui/button";
 import { exportCanvasToBlob } from "./lib/canvas-renderer";
 import { cn } from "./lib/utils";
@@ -430,7 +432,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <ErrorBoundary>
+      <div className="min-h-screen flex flex-col">
+        <OfflineBanner />
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -1701,6 +1705,8 @@ export default function App() {
           { id: "shortcuts", label: "Keyboard Shortcuts", hint: "?", onRun: () => setShowShortcuts(true) },
         ]}
       />
-    </div>
+      <FeedbackWidget />
+      </div>
+    </ErrorBoundary>
   );
 }
