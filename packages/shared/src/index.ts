@@ -122,4 +122,6 @@ export * from "./social-hub";
 export * from "./social-remix-share";
 export * from "./social-collab-search";
 export * from "./compliance-register";
+export * from "./i18n-multilingual";
+export * from "./seo-engine";
 export * from "./viral-news";
