@@ -118,4 +118,7 @@ export * from "./spec-rendering";
 export * from "./ai-suggester";
 export * from "./ai-image-gen";
 export * from "./ai-image-utils";
+export * from "./social-hub";
+export * from "./social-remix-share";
+export * from "./social-collab-search";
 export * from "./viral-news";
