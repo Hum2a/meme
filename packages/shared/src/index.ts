@@ -115,4 +115,7 @@ export * from "./prompt-flow";
 export * from "./caption-writer";
 export * from "./agent-eval";
 export * from "./spec-rendering";
+export * from "./ai-suggester";
+export * from "./ai-image-gen";
+export * from "./ai-image-utils";
 export * from "./viral-news";
