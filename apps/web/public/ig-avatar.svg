@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img" aria-labelledby="ig-avatar-title ig-avatar-desc">
+  <title id="ig-avatar-title">Unsolicited Lore Drops Brand Emblem</title>
+  <desc id="ig-avatar-desc">Original square geometric emblem on a dark zinc studio backdrop featuring a layered archive frame, electric indigo-to-violet gradient mark, verdigris accent dot, and four-point spark symbol inside a circular safe zone.</desc>
+  <defs>
+    <radialGradient id="studio-glow-indigo" cx="30%" cy="24%" r="65%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#6366f1" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="studio-glow-violet" cx="76%" cy="78%" r="60%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#9333ea" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="55%" stop-color="#a855f7" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="badge-gradient" x1="12%" y1="10%" x2="88%" y2="90%">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="58%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+    <linearGradient id="sheet-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#27272a" stop-opacity="0.9" />
+    </linearGradient>
+  </defs>
+
+  <!-- Dark Studio Canvas -->
+  <rect width="1080" height="1080" fill="#09090b" />
+  <rect width="1080" height="1080" fill="url(#studio-glow-indigo)" />
+  <rect width="1080" height="1080" fill="url(#studio-glow-violet)" />
+
+  <!-- Subtle Studio Grid Hairlines -->
+  <g stroke="#27272a" stroke-opacity="0.45" stroke-width="2">
+    <line x1="270" y1="0" x2="270" y2="1080" />
+    <line x1="540" y1="0" x2="540" y2="1080" />
+    <line x1="810" y1="0" x2="810" y2="1080" />
+    <line x1="0" y1="270" x2="1080" y2="270" />
+    <line x1="0" y1="540" x2="1080" y2="540" />
+    <line x1="0" y1="810" x2="1080" y2="810" />
+  </g>
+
+  <!-- Safe-zone Circular Brand Frame (centered for IG circular crop) -->
+  <circle cx="540" cy="540" r="462" fill="#0d0d12" fill-opacity="0.6" stroke="url(#ring-gradient)" stroke-width="14" />
+  <circle cx="540" cy="540" r="426" fill="none" stroke="#27272a" stroke-width="3" />
+
+  <!-- Back Archival Lore Card (tilted) -->
+  <g transform="rotate(-7 540 540)">
+    <rect x="302" y="256" width="476" height="532" rx="68" fill="#18181b" stroke="url(#sheet-stroke)" stroke-width="6" />
+  </g>
+
+  <!-- Front Speech-Drop Emblem Card -->
+  <path
+    d="M368 258 H712 A76 76 0 0 1 788 334 V634 A76 76 0 0 1 712 710 H526 L418 812 A18 18 0 0 1 388 799 V710 H368 A76 76 0 0 1 292 634 V334 A76 76 0 0 1 368 258 Z"
+    fill="url(#badge-gradient)"
+  />
+
+  <!-- Inner Subtle Bevel -->
+  <path
+    d="M368 286 H712 A48 48 0 0 1 760 334 V634 A48 48 0 0 1 712 682 H514 L416 774 V682 H368 A48 48 0 0 1 320 634 V334 A48 48 0 0 1 368 286 Z"
+    fill="none"
+    stroke="#ffffff"
+    stroke-opacity="0.22"
+    stroke-width="4"
+  />
+
+  <!-- Original Four-Point Studio Spark (matching studio favicon lineage) -->
+  <path
+    d="M540 344 L577 447 L680 484 L577 521 L540 624 L503 521 L400 484 L503 447 Z"
+    fill="#ffffff"
+  />
+
+  <!-- Minimal Archival Caption Bars -->
+  <rect x="404" y="596" width="166" height="18" rx="9" fill="#ffffff" fill-opacity="0.88" />
+  <rect x="588" y="596" width="88" height="18" rx="9" fill="#34d399" />
+
+  <!-- Secondary Verdigris Signal Dot (upper right inside safe ring) -->
+  <circle cx="776" cy="290" r="30" fill="#09090b" />
+  <circle cx="776" cy="290" r="20" fill="#10b981" />
+</svg>
