@@ -121,4 +121,5 @@ export * from "./ai-image-utils";
 export * from "./social-hub";
 export * from "./social-remix-share";
 export * from "./social-collab-search";
+export * from "./compliance-register";
 export * from "./viral-news";

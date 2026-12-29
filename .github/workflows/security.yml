@@ -1,0 +1,138 @@
+name: Security Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    # Weekly Monday 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-audit:
+    name: npm audit (high+)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Run npm audit (non-blocking warning until baseline triage completes)
+        id: audit
+        continue-on-error: true
+        run: |
+          if ! npm audit --audit-level=high; then
+            echo "::warning title=npm audit::High or critical dependency vulnerabilities detected. Triage per docs/security/SUPPLY_CHAIN_AND_PENTEST.md (PRJ-5070)."
+            exit 1
+          fi
+
+  sbom:
+    name: Generate CycloneDX 1.5 SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Generate SBOM from package-lock.json
+        run: node scripts/generate-sbom.mjs --out sbom.cdx.json
+      - name: Validate minimal CycloneDX metadata
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const sbom = JSON.parse(fs.readFileSync("sbom.cdx.json", "utf8"));
+            if (sbom.bomFormat !== "CycloneDX" || sbom.specVersion !== "1.5" || !Array.isArray(sbom.components) || sbom.components.length === 0) {
+              throw new Error("Invalid CycloneDX 1.5 SBOM output");
+            }
+            console.log(`Generated ${sbom.bomFormat} ${sbom.specVersion} SBOM with ${sbom.components.length} components.`);
+          '
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx-1.5
+          path: sbom.cdx.json
+          retention-days: 90
+
+  secret-scan:
+    name: Lightweight secret-pattern check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Scan tracked files for accidental credential patterns
+        run: |
+          node - <<'EOF'
+          const { execFileSync } = require("node:child_process");
+          const fs = require("node:fs");
+
+          const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
+            .split("\0")
+            .filter(Boolean);
+
+          const skipExts = new Set([".png", ".jpg", ".jpeg", ".webp", ".woff", ".woff2", ".ttf", ".wasm", ".ico"]);
+          const skipPaths = new Set([
+            "package-lock.json",
+            "apps/api/src/lib/anton-font.ts",
+          ]);
+
+          // Build patterns without literal token examples in the workflow file.
+          const rules = [
+            { name: "private-key-block", re: new RegExp("-----BEGIN " + "(?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----") },
+            { name: "github-classic-token", re: new RegExp("\\b" + "gh" + "[pousr]_" + "[A-Za-z0-9]{36,}\\b") },
+            { name: "github-fine-grained-pat", re: new RegExp("\\b" + "github_" + "pat_" + "[A-Za-z0-9_]{22,}\\b") },
+            { name: "aws-access-key-id", re: new RegExp("\\b" + "AK" + "IA" + "[0-9A-Z]{16}\\b") },
+            { name: "slack-token", re: new RegExp("\\b" + "xo" + "x[baprs]-" + "[A-Za-z0-9-]{16,}\\b") },
+            { name: "google-api-key", re: new RegExp("\\b" + "AI" + "za" + "[0-9A-Za-z_-]{35}\\b") },
+            { name: "meme-live-api-key", re: new RegExp("\\b" + "meme_" + "[a-f0-9]{32,}\\b") },
+          ];
+
+          // Allow obvious synthetic placeholders in unit tests.
+          const isPlaceholder = (line) => /FakeKey|ForUnitTestsOnly|EXAMPLE|PLACEHOLDER/i.test(line);
+
+          const findings = [];
+          for (const file of files) {
+            if (skipPaths.has(file)) continue;
+            const dot = file.lastIndexOf(".");
+            if (dot !== -1 && skipExts.has(file.slice(dot).toLowerCase())) continue;
+
+            let content;
+            try {
+              content = fs.readFileSync(file, "utf8");
+            } catch {
+              continue;
+            }
+            if (content.includes("\0")) continue;
+
+            const lines = content.split(/\r?\n/);
+            for (let i = 0; i < lines.length; i += 1) {
+              const line = lines[i];
+              if (isPlaceholder(line)) continue;
+              for (const rule of rules) {
+                if (rule.re.test(line)) {
+                  findings.push(`${file}:${i + 1} [${rule.name}]`);
+                }
+              }
+            }
+          }
+
+          if (findings.length > 0) {
+            console.error("Potential secrets detected (values redacted):");
+            for (const f of findings) console.error(`  - ${f}`);
+            process.exit(1);
+          }
+          console.log(`Scanned ${files.length} tracked files; 0 secret patterns matched.`);
+          EOF
