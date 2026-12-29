@@ -194,7 +194,7 @@ describe("ig-avatar.svg & launch playbook assets (PRJ-5300–5309)", () => {
       expect(doc).toContain(highlight);
     }
 
-    const bioMatch = doc.match(/### Recommended Profile Bio[^\n]*\n\n```text\n([\s\S]*?)\n```/);
+    const bioMatch = doc.match(/### Recommended Profile Bio[^\r\n]*\r?\n\r?\n```text\r?\n([\s\S]*?)\r?\n```/);
     expect(bioMatch).not.toBeNull();
     const bioText = bioMatch![1];
     expect(bioText.length).toBeLessThanOrEqual(150);

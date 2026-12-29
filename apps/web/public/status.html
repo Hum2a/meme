@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Status &amp; Changelog — meme.humza.website</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #09090b;
+        --panel: #111114;
+        --border: #27272a;
+        --text: #fafafa;
+        --muted: #a1a1aa;
+        --ok: #22c55e;
+        --warn: #f59e0b;
+        --err: #ef4444;
+        --accent: #6366f1;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      a { color: #a5b4fc; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      header {
+        border-bottom: 1px solid var(--border);
+        background: rgba(9, 9, 11, 0.92);
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 16px 20px;
+      }
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand { font-weight: 700; font-size: 16px; }
+      .nav { display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
+      .banner {
+        margin-top: 16px;
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--muted);
+      }
+      .dot.ok { background: var(--ok); }
+      .dot.warn { background: var(--warn); }
+      .dot.err { background: var(--err); }
+      .grid {
+        margin-top: 16px;
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .label { color: var(--muted); font-size: 12px; }
+      .value { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+      .binding-list {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        border: 1px solid var(--border);
+        background: #18181b;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .chip.ok { border-color: #166534; color: #86efac; }
+      .chip.off { border-color: #7f1d1d; color: #fca5a5; }
+      button {
+        font: inherit;
+        color: var(--text);
+        background: #18181b;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 12px;
+        cursor: pointer;
+      }
+      button:hover { opacity: 0.9; }
+      .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+      h2 { font-size: 17px; margin: 28px 0 10px; }
+      .changelog-item {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .changelog-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        font-weight: 600;
+      }
+      .changelog-item p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+      footer {
+        margin-top: 28px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap topbar">
+        <div class="brand">meme.humza.website / Status</div>
+        <nav class="nav" aria-label="Primary">
+          <a href="/">Editor</a>
+          <a href="/api-docs.html">API Docs</a>
+          <a href="/api/v1/health">health JSON</a>
+          <a href="/api/v1/stats">stats JSON</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="banner">
+        <div>
+          <div class="status-pill">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">Checking API health…</span>
+          </div>
+          <div class="label" id="statusDetail" style="margin-top: 4px;">
+            Polling <code>/api/v1/health</code> and <code>/api/v1/stats</code>
+          </div>
+          <div class="binding-list" id="bindings"></div>
+        </div>
+        <div class="actions">
+          <label><input type="checkbox" id="autoRefresh" checked /> Auto-refresh (30s)</label>
+          <button id="refreshBtn" type="button">Refresh now</button>
+        </div>
+      </div>
+
+      <section class="grid" aria-label="Live platform stats">
+        <div class="card">
+          <div class="label">Templates</div>
+          <div class="value" id="statTemplates">—</div>
+        </div>
+        <div class="card">
+          <div class="label">MCP Tools</div>
+          <div class="value" id="statMcpTools">—</div>
+        </div>
+        <div class="card">
+          <div class="label">Saved Memes</div>
+          <div class="value" id="statMemes">—</div>
+        </div>
+        <div class="card">
+          <div class="label">Users</div>
+          <div class="value" id="statUsers">—</div>
+        </div>
+        <div class="card">
+          <div class="label">Default AI Spend Cap</div>
+          <div class="value" id="statCap">—</div>
+        </div>
+        <div class="card">
+          <div class="label">Health Latency</div>
+          <div class="value" id="statLatency">—</div>
+        </div>
+      </section>
+
+      <h2>Changelog</h2>
+      <div class="changelog-item">
+        <div class="changelog-head">
+          <span>v1.1.0 — Spec Rendering, Batch 50 &amp; Signed Hotlinks</span>
+          <span class="label">2026-12-29</span>
+        </div>
+        <p>
+          Added edge-safe JSON Schema Draft 2020-12 export for <code>MemeDocument</code> v1,
+          portability round-trip validation, render-parity wrap metrics, animated GIF/MP4/WebM
+          validation, batch-50 manifest builder, <code>$0</code>-gated AI image slot resolution,
+          HMAC-SHA256 signed hotlink URLs, WordPress/Notion/Slack unfurls, and OpenGraph/Twitter
+          card meta builders. Published self-contained API docs and status pages.
+        </p>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-head">
+          <span>v1.0.0 — Single-Worker REST &amp; MCP Launch</span>
+          <span class="label">2026</span>
+        </div>
+        <p>
+          Unified Cloudflare Worker serving static studio assets, REST API v1, JSON-RPC 2.0 MCP
+          endpoint, deterministic <code>$0</code> lore-drop captions, scoped <code>meme_*</code>
+          agent API keys, and D1/R2 persistence with a strict <code>$0</code> default AI spend cap.
+        </p>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        Zero remote CDNs · Same-origin telemetry only · Last polled: <span id="lastUpdated">never</span>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const statusDot = document.getElementById("statusDot");
+        const statusText = document.getElementById("statusText");
+        const statusDetail = document.getElementById("statusDetail");
+        const bindingsEl = document.getElementById("bindings");
+        const lastUpdatedEl = document.getElementById("lastUpdated");
+        const autoRefreshEl = document.getElementById("autoRefresh");
+        const refreshBtn = document.getElementById("refreshBtn");
+
+        const statTemplates = document.getElementById("statTemplates");
+        const statMcpTools = document.getElementById("statMcpTools");
+        const statMemes = document.getElementById("statMemes");
+        const statUsers = document.getElementById("statUsers");
+        const statCap = document.getElementById("statCap");
+        const statLatency = document.getElementById("statLatency");
+
+        let timerId = null;
+
+        function setBindings(bindings) {
+          bindingsEl.replaceChildren();
+          if (!bindings || typeof bindings !== "object") return;
+          Object.keys(bindings).forEach((key) => {
+            const active = Boolean(bindings[key]);
+            const chip = document.createElement("span");
+            chip.className = "chip " + (active ? "ok" : "off");
+            chip.textContent = key.toUpperCase() + ": " + (active ? "connected" : "off");
+            bindingsEl.appendChild(chip);
+          });
+        }
+
+        async function poll() {
+          const started = performance.now();
+          let healthOk = false;
+          try {
+            const [healthRes, statsRes] = await Promise.all([
+              fetch("/api/v1/health", { cache: "no-store" }),
+              fetch("/api/v1/stats", { cache: "no-store" }),
+            ]);
+            const latencyMs = Math.round(performance.now() - started);
+            statLatency.textContent = latencyMs + " ms";
+
+            if (healthRes.ok) {
+              const health = await healthRes.json();
+              healthOk = Boolean(health.ok);
+              statusDot.className = "dot " + (healthOk ? "ok" : "warn");
+              statusText.textContent = healthOk ? "All systems operational" : "Service degraded";
+              statusDetail.textContent =
+                "Service: " + (health.service || "meme") +
+                " · API " + (health.version || "v1") +
+                " · Env: " + (health.environment || "unknown") +
+                " · Arch: " + (health.architecture || "single-worker");
+              setBindings(health.bindings);
+            } else {
+              statusDot.className = "dot err";
+              statusText.textContent = "Health check returned HTTP " + healthRes.status;
+              statusDetail.textContent = "Verify Worker deployment and routes.";
+              setBindings(null);
+            }
+
+            if (statsRes.ok) {
+              const stats = await statsRes.json();
+              statTemplates.textContent = String(stats.templates ?? "—");
+              statMcpTools.textContent = String(stats.mcpTools ?? "—");
+              statMemes.textContent = String(stats.savedMemes ?? "—");
+              statUsers.textContent = String(stats.users ?? "—");
+              const cap = Number(stats.defaultAiSpendCapUsd ?? 0);
+              statCap.textContent = "$" + cap.toFixed(cap === 0 ? 0 : 2);
+            }
+          } catch (err) {
+            statusDot.className = "dot err";
+            statusText.textContent = "API unreachable";
+            statusDetail.textContent = err instanceof Error ? err.message : String(err);
+            statLatency.textContent = "—";
+            setBindings(null);
+          } finally {
+            lastUpdatedEl.textContent = new Date().toISOString();
+          }
+        }
+
+        function syncTimer() {
+          if (timerId !== null) {
+            clearInterval(timerId);
+            timerId = null;
+          }
+          if (autoRefreshEl.checked) {
+            timerId = setInterval(poll, 30000);
+          }
+        }
+
+        refreshBtn.addEventListener("click", poll);
+        autoRefreshEl.addEventListener("change", syncTimer);
+        poll();
+        syncTimer();
+      })();
+    </script>
+  </body>
+</html>

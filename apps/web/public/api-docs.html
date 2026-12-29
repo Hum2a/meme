@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Docs — meme.humza.website</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #09090b;
+        --panel: #111114;
+        --panel-alt: #18181b;
+        --border: #27272a;
+        --text: #fafafa;
+        --muted: #a1a1aa;
+        --accent: #6366f1;
+        --get: #22c55e;
+        --post: #6366f1;
+        --put: #f59e0b;
+        --delete: #ef4444;
+        --warn-bg: #1f1b0d;
+        --warn-border: #713f12;
+        --warn-text: #fde047;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      a { color: #a5b4fc; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(9, 9, 11, 0.92);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(8px);
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 16px 20px;
+      }
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: -0.01em;
+      }
+      .nav {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      .notice {
+        margin-top: 16px;
+        padding: 12px 14px;
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        border-radius: 10px;
+        color: var(--warn-text);
+        font-size: 13px;
+      }
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .pill {
+        background: var(--panel-alt);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px 10px;
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 20px 0 14px;
+      }
+      input, textarea, select, button {
+        font: inherit;
+        color: var(--text);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 12px;
+      }
+      input[type="search"] {
+        flex: 1 1 260px;
+      }
+      button {
+        cursor: pointer;
+        background: var(--panel-alt);
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        font-weight: 600;
+      }
+      button:hover { opacity: 0.92; }
+      .endpoint {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 10px;
+        overflow: hidden;
+      }
+      .endpoint summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 12px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+      .endpoint summary::-webkit-details-marker { display: none; }
+      .method {
+        min-width: 62px;
+        text-align: center;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        border-radius: 6px;
+        padding: 3px 8px;
+        color: #09090b;
+      }
+      .method.get { background: var(--get); }
+      .method.post { background: var(--post); color: #fff; }
+      .method.put { background: var(--put); }
+      .method.delete { background: var(--delete); color: #fff; }
+      .path {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .summary-text {
+        color: var(--muted);
+        font-size: 13px;
+        margin-left: auto;
+      }
+      .endpoint-body {
+        border-top: 1px solid var(--border);
+        padding: 14px;
+        background: #0d0d10;
+      }
+      .try-grid {
+        display: grid;
+        gap: 10px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 92px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+      pre {
+        margin: 0;
+        padding: 12px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow-x: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .empty {
+        color: var(--muted);
+        padding: 24px;
+        text-align: center;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+      }
+      footer {
+        margin-top: 32px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap topbar">
+        <div class="brand">meme.humza.website / API Docs</div>
+        <nav class="nav" aria-label="Primary">
+          <a href="/">Editor</a>
+          <a href="/status.html">Status</a>
+          <a href="/api/v1/openapi.json">openapi.json</a>
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/llms-full.txt">llms-full.txt</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <h1 style="margin: 12px 0 4px; font-size: 24px;">Interactive API Reference</h1>
+      <p style="margin: 0; color: var(--muted);">
+        Self-contained explorer backed directly by live <code>/api/v1/openapi.json</code>.
+        Zero remote CDNs, zero embedded secrets.
+      </p>
+
+      <div class="notice" role="note">
+        <strong>$0 Default AI Spend Cap:</strong> Deterministic templates, caption checks,
+        lore-drop captions, and PNG/JPEG/WebP exports run at <strong>$0.00</strong>. Paid AI
+        endpoints remain disabled unless explicitly approved above the $0 cap.
+      </div>
+
+      <div class="meta-row" id="specMeta">
+        <span class="pill">Loading /api/v1/openapi.json…</span>
+      </div>
+
+      <div class="controls">
+        <input id="search" type="search" placeholder="Filter endpoints by path, method, or summary…" aria-label="Filter endpoints" />
+        <select id="methodFilter" aria-label="Filter by HTTP method">
+          <option value="all">All methods</option>
+          <option value="get">GET</option>
+          <option value="post">POST</option>
+          <option value="put">PUT</option>
+          <option value="delete">DELETE</option>
+        </select>
+        <button id="reloadBtn" type="button">Reload Spec</button>
+      </div>
+
+      <div id="endpoints"></div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        Human/agent parity REST API &amp; JSON-RPC 2.0 MCP server · Single Cloudflare Worker · Free &amp; watermark-free.
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const SPEC_URL = "/api/v1/openapi.json";
+        const specMetaEl = document.getElementById("specMeta");
+        const endpointsEl = document.getElementById("endpoints");
+        const searchEl = document.getElementById("search");
+        const methodFilterEl = document.getElementById("methodFilter");
+        const reloadBtn = document.getElementById("reloadBtn");
+
+        let operations = [];
+
+        function makeEl(tag, className, text) {
+          const el = document.createElement(tag);
+          if (className) el.className = className;
+          if (text !== undefined) el.textContent = text;
+          return el;
+        }
+
+        function sampleBodyFor(path, method) {
+          if (method !== "post") return "";
+          if (path.includes("/captions/generate-lore")) {
+            return JSON.stringify({ templateId: "classic-two-line", lines: ["shipping on friday", "pager rings at 2am"] }, null, 2);
+          }
+          if (path.includes("/captions/check")) {
+            return JSON.stringify({ caption: "Archived internet lore: one typo woke three services.", account: "@unsolicited.lore.drops", mode: "long-lore-drop" }, null, 2);
+          }
+          if (path.includes("/ai/estimate")) {
+            return JSON.stringify({ kind: "deterministic-caption", count: 1 }, null, 2);
+          }
+          if (path.includes("/mcp")) {
+            return JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }, null, 2);
+          }
+          return "{}";
+        }
+
+        function renderOperations() {
+          const q = (searchEl.value || "").trim().toLowerCase();
+          const methodFilter = methodFilterEl.value;
+          const filtered = operations.filter((op) => {
+            if (methodFilter !== "all" && op.method !== methodFilter) return false;
+            if (!q) return true;
+            return (
+              op.path.toLowerCase().includes(q) ||
+              op.method.includes(q) ||
+              op.summary.toLowerCase().includes(q)
+            );
+          });
+
+          endpointsEl.replaceChildren();
+          if (filtered.length === 0) {
+            endpointsEl.appendChild(makeEl("div", "empty", "No endpoints match the current filter."));
+            return;
+          }
+
+          filtered.forEach((op) => {
+            const details = makeEl("details", "endpoint");
+            const summary = makeEl("summary");
+            summary.appendChild(makeEl("span", "method " + op.method, op.method));
+            summary.appendChild(makeEl("span", "path", op.path));
+            summary.appendChild(makeEl("span", "summary-text", op.summary));
+            details.appendChild(summary);
+
+            const body = makeEl("div", "endpoint-body");
+            const grid = makeEl("div", "try-grid");
+
+            const canRunSameOrigin = !op.path.includes("{");
+            if (canRunSameOrigin && (op.method === "get" || op.method === "post")) {
+              const info = makeEl(
+                "div",
+                "",
+                op.method === "get"
+                  ? "Same-origin live request (no secrets stored in page)."
+                  : "Optional JSON body for same-origin live request (respects $0 cap)."
+              );
+              info.style.color = "var(--muted)";
+              info.style.fontSize = "12px";
+              grid.appendChild(info);
+
+              let textarea = null;
+              if (op.method === "post") {
+                textarea = makeEl("textarea");
+                textarea.value = sampleBodyFor(op.path, op.method);
+                textarea.setAttribute("aria-label", "Request JSON body for " + op.path);
+                grid.appendChild(textarea);
+              }
+
+              const btn = makeEl("button", "primary", "Send " + op.method.toUpperCase() + " " + op.path);
+              btn.type = "button";
+              const out = makeEl("pre", "", "Response output appears here.");
+
+              btn.addEventListener("click", async () => {
+                out.textContent = "Sending request…";
+                try {
+                  const init = { method: op.method.toUpperCase(), headers: {} };
+                  if (textarea) {
+                    init.headers["Content-Type"] = "application/json";
+                    init.body = textarea.value;
+                  }
+                  const started = performance.now();
+                  const res = await fetch(op.path, init);
+                  const elapsed = Math.round(performance.now() - started);
+                  const text = await res.text();
+                  let pretty = text;
+                  try {
+                    pretty = JSON.stringify(JSON.parse(text), null, 2);
+                  } catch {
+                    // leave raw text
+                  }
+                  out.textContent = "HTTP " + res.status + " (" + elapsed + " ms)\n\n" + pretty;
+                } catch (err) {
+                  out.textContent = "Request failed: " + (err instanceof Error ? err.message : String(err));
+                }
+              });
+
+              grid.appendChild(btn);
+              grid.appendChild(out);
+            } else {
+              const note = makeEl(
+                "div",
+                "",
+                "Use curl, Postman, Insomnia, or Bruno with your scoped Bearer meme_* API key (never paste secrets into static docs)."
+              );
+              note.style.color = "var(--muted)";
+              note.style.fontSize = "12px";
+              grid.appendChild(note);
+            }
+
+            body.appendChild(grid);
+            details.appendChild(body);
+            endpointsEl.appendChild(details);
+          });
+        }
+
+        async function loadSpec() {
+          specMetaEl.replaceChildren(makeEl("span", "pill", "Loading " + SPEC_URL + "…"));
+          try {
+            const res = await fetch(SPEC_URL, { headers: { Accept: "application/json" } });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const spec = await res.json();
+            const paths = spec && typeof spec.paths === "object" ? spec.paths : {};
+
+            operations = [];
+            Object.keys(paths).forEach((path) => {
+              const item = paths[path] || {};
+              ["get", "post", "put", "delete", "patch"].forEach((method) => {
+                if (item[method]) {
+                  operations.push({
+                    method,
+                    path,
+                    summary: item[method].summary || "",
+                  });
+                }
+              });
+            });
+
+            specMetaEl.replaceChildren(
+              makeEl("span", "pill", "OpenAPI " + (spec.openapi || "3.1.0")),
+              makeEl("span", "pill", "v" + ((spec.info && spec.info.version) || "1.0.0")),
+              makeEl("span", "pill", operations.length + " operations"),
+              makeEl("span", "pill", "Default AI cap: $0")
+            );
+            renderOperations();
+          } catch (err) {
+            operations = [];
+            specMetaEl.replaceChildren(
+              makeEl("span", "pill", "Failed to load openapi.json: " + (err instanceof Error ? err.message : String(err)))
+            );
+            endpointsEl.replaceChildren(
+              makeEl("div", "empty", "Unable to fetch /api/v1/openapi.json. Confirm the Worker API is running and retry.")
+            );
+          }
+        }
+
+        searchEl.addEventListener("input", renderOperations);
+        methodFilterEl.addEventListener("change", renderOperations);
+        reloadBtn.addEventListener("click", loadSpec);
+        loadSpec();
+      })();
+    </script>
+  </body>
+</html>
